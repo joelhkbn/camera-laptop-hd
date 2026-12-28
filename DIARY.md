@@ -1,10 +1,10 @@
-# Diary Debugging — Kamera Jernih (laptop DESKTOP-J99M8D3)
+# Diary Debugging — Kamera Jernih (laptop)
 
 Catatan ini ditulis supaya model/engineer berikutnya bisa melanjutkan tanpa mengulang eksperimen yang sama. Semua waktu lokal Asia/Makassar, 28–29 Desember 2026.
 
 ## 1. Permintaan awal
 
-User (JOJO ISKAL) minta kamera laptop diperbaiki sampai level assembly/low-level coding supaya jelas dan bisa dipakai, dengan target kualitas seperti kamera HP (foto referensi: ruangan terang, warna natural, noise rendah). Default kamera hampir hitam; setelah tweak OBS (brightness 47, contrast 52, saturation 85, sharpness 3, gamma 298, WB 5960 auto, backlight 1, gain 20) hasilnya terang tapi washed-out dan berisik. User tidak mau pakai OBS; ingin setelan ditulis di driver/default sehingga semua aplikasi langsung dapat gambar yang diperbaiki. User juga minta installer untuk jaga-jaga setelah install ulang Windows. iVCam (virtual camera) diabaikan.
+User minta kamera laptop diperbaiki sampai level assembly/low-level coding supaya jelas dan bisa dipakai, dengan target kualitas seperti kamera HP (foto referensi: ruangan terang, warna natural, noise rendah). Default kamera hampir hitam; setelah tweak OBS (brightness 47, contrast 52, saturation 85, sharpness 3, gamma 298, WB 5960 auto, backlight 1, gain 20) hasilnya terang tapi washed-out dan berisik. User tidak mau pakai OBS; ingin setelan ditulis di driver/default sehingga semua aplikasi langsung dapat gambar yang diperbaiki. User juga minta installer untuk jaga-jaga setelah install ulang Windows. iVCam (virtual camera) diabaikan.
 
 ## 2. Hardware & software
 

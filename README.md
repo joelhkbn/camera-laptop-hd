@@ -2,6 +2,16 @@
 
 Paket ini memperbaiki kualitas kamera bawaan laptop **USB Camera** (`USB\VID_0C45&PID_6366&MI_00`) di level kontrol UVC + auto-apply, tanpa OBS dan tanpa driver kernel baru. Kamera ini memakai driver UVC bawaan Windows (`usbvideo.sys`), jadi yang diubah adalah setelan kontrol UVC kamera (brightness, contrast, gamma, saturation, gain, exposure, white balance, sharpness) dan cara setelan itu dipertahankan.
 
+## Download (Windows 10/11 x64)
+
+Installer Windows ada di [Releases v1.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0):
+
+- `KameraJernih-Setup.exe` — installer (self-elevate UAC, GUI Install/Uninstall; support `/install <profil>` dan `/uninstall`).
+- `KameraJernih-1.0.0.zip` — paket installer + README + DIARY + comparison.
+- `SHA256SUMS` — checksum file.
+
+Source code ada di folder `src/`.
+
 ## Kenapa kameranya jelek?
 
 - Default pabrik: `Gain 0`, `Exposure -6` (sekitar 1/64 s), `Brightness 0`, `Gamma 100`. Di ruangan redup hasilnya hampir hitam.
@@ -65,6 +75,7 @@ Uninstall akan menghentikan tray app, menghapus shortcut, menghapus `CacheUVCCon
 
 - `dist/KameraJernih-Setup.exe` — installer final (self-elevate UAC, GUI Install/Uninstall; support `/install <profil>` dan `/uninstall`).
 - `dist/KameraJernih-1.0.0.zip` — paket installer + README + DIARY + comparison.
+- `dist/SHA256SUMS` — checksum SHA-256 untuk installer dan paket zip.
 - `comparison.png` — perbandingan visual.
 - `src/camctl.cs` — tool kontrol UVC (apply/ensure/reset/status/watch/warm-up).
 - `src/KameraJernih.cs` — tray app auto-apply.

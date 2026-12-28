@@ -152,7 +152,7 @@ Verifikasi yang sudah jalan:
 
 ## 11. Buat yang kameranya sama (VID/PID 0C45:6366)
 
-Kalau kamera lu juga `VID_0C45&PID_6366` (Sonix/Microdia, 720p), installer dan source-nya ada di repo gw: `github.com/joelhkbn/camera-laptop-hd`. Saat artikel ini ditulis repo-nya masih **private** karena ada foto pribadi di `comparison.png`; kalau mau akses/coba installer-nya, DM gw. Kalau nanti repo-nya gw buka publik, link-nya bakal gw update.
+Kalau kamera lu juga `VID_0C45&PID_6366` (Sonix/Microdia, 720p), installer dan source-nya udah gw buka publik di `github.com/joelhkbn/camera-laptop-hd`. Installer Windows-nya ada di bagian **Releases** (`v1.0.0`): `KameraJernih-Setup.exe` dan paket `KameraJernih-1.0.0.zip`. Tinggal download, jalankan installer, pilih profil, dan lihat hasilnya.
 
 ## 12. Catatan jujur (biar gak hoax)
 
