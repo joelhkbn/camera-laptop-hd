@@ -71,6 +71,8 @@ Uninstall akan menghentikan tray app, menghapus shortcut, menghapus `CacheUVCCon
 - `src/Setup.cs` — source installer.
 - `src/build-all.cmd` — build ulang semuanya dengan csc .NET Framework 4.8.
 - `DIARY.md` — catatan lengkap perjalanan debugging, temuan, dan ide untuk model berikutnya.
+- `ARTICLE.md` — artikel cerita debugging untuk grup Laptop Workplus (versi Markdown).
+- `ARTICLE-FB.txt` — versi siap copy-paste ke postingan Facebook.
 - `tests/` — hasil capture/eksperimen.
 - `recon/` — hasil recon: probe Sonix XU, repo referensi, log, skrip elevated.
 
