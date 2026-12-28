@@ -1,0 +1,15 @@
+# Local recon, third-party clones, logs, and test captures
+recon/
+tests/
+*.log
+
+# Build/IDE artifacts
+*.pdb
+*.user
+.vs/
+bin/
+obj/
+
+# OS
+Thumbs.db
+Desktop.ini
