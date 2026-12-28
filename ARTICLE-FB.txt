@@ -51,7 +51,7 @@ Gw capture gambar, lalu ukur kecerahan dan noise-nya. Yang gw temuin:
 
 • Exposure adalah tuas utama. Exposure -1 bikin gambar jauh lebih terang dan bersih, tapi fps-nya turun ke 1.6. Ibaratnya kamera disuruh nahan napas 1.6 detik: hasilnya jernih, tapi kalau gw ngomong, mulut gw kayak stop-motion.
 • Exposure -3 dapat 7.5 fps dengan kecerahan yang cukup natural. Ini yang akhirnya gw jadiin default.
-• Exposure -4 dapat 15 fps, tapi masih gelap. Exposure -5 ke atas dapat 30 fps, tapi makin gelap.
+• Exposure -4 dapat 15 fps, tapi masih gelap. Exposure -5 sampai -13 dapat 30 fps, tapi makin gelap.
 • Gain menaikkan brightness sedikit, tapi noise naik signifikan. Kayak volume speaker yang dinaikin ke 100 — suara orangnya tetap, tapi desisnya ikut keras. Jadi gain 0 itu hadiah.
 • Brightness/gamma hardware bisa bikin terang, tapi washed-out dan noise ikut naik. Tweak OBS yang agresif masuk kategori ini.
 • Auto exposure memilih -4 (15 fps) dan tetap gelap. Kayak temen yang diajak belanja: milih yang aman, hasilnya tetap gak sesuai selera.
