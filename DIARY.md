@@ -153,3 +153,11 @@ Catatan: angka YAVG/SAT bergantung cahaya ruangan; user sempat menyalakan/memati
 - `recon/elevated_test.ps1` / `elevated_powercycle.ps1` — skrip elevated untuk CacheUVCControl dan uji power-cycle.
 - Log Sonix: `%LOCALAPPDATA%\Sonix290\Logs\sxtest-*.log`.
 - Scratch capture: `~/.capy/work/camtest/` (C:), final project di `D:\ChatGPT\camera-laptop-hd\`.
+
+## 11. V1.1 Adaptive — branch pengembangan
+
+- Otomatis hanya mengukur atas permintaan. Instalasi baru menunggu pengukuran pertama. Login menampilkan hasil terakhir tanpa membuka stream. Profil manual tetap memakai timer.
+- DirectShow Sample Grabber RGB24 berjalan di memori. Kamera fisik pada Balanced menghasilkan kecerahan 84–85. Pengujian dari Smooth menghasilkan 94 dan memilih Balanced. Status akhir MATCH balanced yes.
+- Saat FFmpeg mengunci kamera, percobaan manual dan Otomatis keduanya ditolak dengan kode 3. Pemeriksaan stream sebelum menulis diperlukan karena indikasi Windows saja tidak cukup.
+- 305 pemeriksaan termasuk menu tray simulasi lulus. Build dan isi installer terverifikasi. Belum ada uji instalasi elevated V1.1, reboot, dua perangkat fisik identik atau kalibrasi ambang 125 di ruangan terang. Uji berikutnya perlu membandingkan pencahayaan dan frame rate aktual untuk beberapa profil awal.
+- Gunakan src/build-all.cmd untuk membangun ulang. Perintah kompilasi satu file pada bagian 10 hanya untuk versi lama.

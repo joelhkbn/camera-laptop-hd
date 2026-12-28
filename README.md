@@ -2,6 +2,18 @@
 
 Paket ini memperbaiki kualitas kamera bawaan laptop **USB Camera** (`USB\VID_0C45&PID_6366&MI_00`) di level kontrol UVC + auto-apply, tanpa OBS dan tanpa driver kernel baru. Kamera ini memakai driver UVC bawaan Windows (`usbvideo.sys`), jadi yang diubah adalah setelan kontrol UVC kamera (brightness, contrast, gamma, saturation, gain, exposure, white balance, sharpness) dan cara setelan itu dipertahankan.
 
+## V1.1 Adaptive (branch pengembangan)
+
+Biner dan tautan rilis v1.0.0 masih versi lama. Bangun versi ini dengan `src\build-all.cmd` dari salinan kerja terpisah. Hasilnya ada di `src` dan `dist`. Windows memerlukan .NET Framework 4.8. Tidak perlu FFmpeg untuk menjalankan Otomatis.
+
+**Instalasi baru** memakai Otomatis dengan status belum diukur. Pembaruan tanpa pilihan baru mempertahankan profil lama. Klik kanan ikon tray lalu pilih **Profil kamera → Otomatis** atau **Ukur ulang**. Lampu kamera bisa menyala. Tutup dulu aplikasi lain yang menggunakan webcam. Tidak ada foto atau video yang disimpan.
+
+- Otomatis membaca satu frame setelah sekitar satu detik. Kecerahan di bawah 125 memilih Balanced (target 15 fps), selebihnya Smooth (target 30 fps). Ini ambang awal dari gambar dengan pengaturan saat ini. Perubahan profil, komposisi gambar dan pencahayaan bisa memengaruhi hasil.
+- Saat login, Otomatis menampilkan pilihan terakhir tanpa membuka kamera. Jika driver mereset kontrol, klik **Ukur ulang**. Timer 10 detik hanya berlaku untuk profil manual.
+- Perintah mandiri `camctl auto` mengukur dan menerapkan satu kali. Contoh sukses `OK balanced Y=84`. Kode keluar 0 berarti sukses, 1 kamera target tidak unik atau tidak ditemukan, 2 penerapan gagal, 3 kamera sibuk atau pengukuran gagal. CLI tidak menyimpan pilihan tray. Keluar dari tray manual sebelum menguji CLI agar timer tidak mengganti hasilnya.
+- Kamera target ditentukan melalui jalur USB yang unik. Deteksi sibuk memakai indikasi Windows dan akses stream. Indikasi penggunaan webcam lain juga bisa memblokir operasi. Kegagalan setelah kontrol mulai ditulis bisa meninggalkan sebagian pengaturan berubah.
+- Lihat [istilah proyek](ubiquitous_language.md) dan [uji lokal](checks/README.md).
+
 ## Download (Windows 10/11 x64)
 
 Installer Windows ada di [Releases v1.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0):
@@ -21,8 +33,8 @@ Source code ada di folder `src/`.
 ## Yang dilakukan installer
 
 1. Menulis `CacheUVCControl = 1` di registry hardware kamera (`HKLM\SYSTEM\CurrentControlSet\Enum\USB\VID_0C45&PID_6366&MI_00\<instance>\Device Parameters`). Ini fitur driver UVC Windows supaya nilai kontrol UVC (brightness, contrast, gain, gamma, hue, saturation, sharpness, white balance) bertahan setelah reboot.
-2. Menerapkan profil UVC pilihan lewat DirectShow (`IAMVideoProcAmp` + `IAMCameraControl`), lalu melakukan warm-up stream supaya setelan langsung aktif untuk aplikasi berikutnya.
-3. Memasang tray app **Kamera Jernih** yang otomatis menerapkan profil saat login dan mengecek tiap 10 detik (kalau ada aplikasi yang mereset kontrol kamera, setelan dikembalikan).
+2. Untuk profil manual, menerapkan profil UVC pilihan lewat DirectShow (`IAMVideoProcAmp` + `IAMCameraControl`), lalu melakukan warm-up stream supaya setelan langsung aktif untuk aplikasi berikutnya.
+3. Memasang tray app **Kamera Jernih** yang otomatis menerapkan profil manual saat login dan mengecek tiap 10 detik (kalau ada aplikasi yang mereset kontrol kamera, setelan dikembalikan).
 4. Membuat shortcut Startup, shortcut Start Menu, dan entri Uninstall di Windows.
 
 Tidak ada driver kernel yang dipasang. Kamera tetap memakai driver UVC Microsoft; installer hanya mengatur kontrol UVC dan registry device.
@@ -33,7 +45,7 @@ Klik kanan ikon **Kamera Jernih** di system tray → **Profil kamera**.
 
 | Profil | FPS | Exposure | Gain | Brightness | Contrast | Gamma | Catatan |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **Natural** (default) | 7.5 | -3 | 0 | 48 | 40 | 120 | Warna paling natural, gerakan cukup untuk streaming/talking head |
+| **Natural** | 7.5 | -3 | 0 | 48 | 40 | 120 | Warna paling natural, gerakan cukup untuk streaming/talking head |
 | **Balanced** | 15 | -4 | 20 | 32 | 40 | 150 | Lebih halus, sedikit lebih pucat |
 | **Smooth** | 30 | -5 | 40 | 32 | 44 | 180 | Paling halus, warna paling pucat (butuh cahaya) |
 | **Clean** | 3.6 | -2 | 0 | 16 | 36 | 110 | Lebih terang & bersih, gerakan tersendat |
@@ -48,7 +60,7 @@ Tradeoff utamanya adalah **fps vs noise**: semakin panjang exposure (angka expos
 
 - Setelah install, tray app jalan otomatis. Ikon kamera kecil muncul di system tray.
 - Klik kanan ikon → pilih profil. Perubahan langsung diterapkan.
-- Klik dua kali ikon → terapkan ulang profil aktif.
+- Klik dua kali ikon → terapkan ulang profil manual aktif.
 - **Reset ke default kamera** → kembalikan kamera ke setelan pabrik (tray app akan memakai profil `default`).
 - **Buka README** → buka file ini.
 - **Keluar** → tray app berhenti; setelan kamera tetap seperti terakhir.
@@ -63,7 +75,7 @@ Untuk hasil terbaik: nyalakan lampu ruangan atau hadapkan wajah ke sumber cahaya
 
 Uninstall akan menghentikan tray app, menghapus shortcut, menghapus `CacheUVCControl`, dan mengembalikan kontrol kamera ke default pabrik.
 
-## Hasil verifikasi (28–29 Des 2026)
+## Hasil verifikasi v1.0.0 (28–29 Des 2026)
 
 - Installer silent (`/install natural`) berhasil: file ke `C:\Program Files\KameraJernih\`, `CacheUVCControl=1`, profil `natural` aktif (`MATCH natural: yes`), Startup shortcut, Start Menu shortcuts, entri Uninstall, tray app jalan.
 - Tray auto-ensure: setelah kamera di-reset ke default, dalam ≤13 detik tray app mengembalikan profil `natural`.

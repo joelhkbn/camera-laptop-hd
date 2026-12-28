@@ -20,7 +20,7 @@ namespace KameraJernihSetup
             bool uninstall = false;
             bool installSilent = false;
             bool uninstallSilent = false;
-            string installProfile = "natural";
+            string installProfile = null;
             string logPath = null;
             if (args != null)
             {
@@ -91,7 +91,7 @@ namespace KameraJernihSetup
             {
                 using (RegistryKey k = Registry.LocalMachine.OpenSubKey(CameraBaseKey))
                 {
-                    if (k == null) return false;
+                    if (k == null || k.SubKeyCount != 1) return false;
                     foreach (string sub in k.GetSubKeyNames())
                     {
                         using (RegistryKey dk = Registry.LocalMachine.OpenSubKey(CameraBaseKey + "\\" + sub + "\\Device Parameters"))
@@ -111,7 +111,7 @@ namespace KameraJernihSetup
             {
                 using (RegistryKey k = Registry.LocalMachine.OpenSubKey(CameraBaseKey))
                 {
-                    if (k == null) return false;
+                    if (k == null || k.SubKeyCount != 1) return false;
                     foreach (string sub in k.GetSubKeyNames())
                     {
                         using (RegistryKey dk = Registry.LocalMachine.OpenSubKey(CameraBaseKey + "\\" + sub + "\\Device Parameters", true))
@@ -143,7 +143,7 @@ namespace KameraJernihSetup
             }
             catch { }
             try { if (File.Exists(ProfileFilePath)) return File.ReadAllText(ProfileFilePath).Trim(); } catch { }
-            return "natural";
+            return "auto";
         }
 
         public static void SaveProfile(string profile)
@@ -169,38 +169,6 @@ namespace KameraJernihSetup
                 }
             }
             catch { }
-        }
-
-        public static int RunProcess(string exe, string args, out string output)
-        {
-            output = "";
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo(exe, args);
-                psi.CreateNoWindow = true;
-                psi.UseShellExecute = false;
-                psi.RedirectStandardOutput = true;
-                psi.RedirectStandardError = true;
-                psi.WorkingDirectory = Path.GetDirectoryName(exe);
-                using (Process p = Process.Start(psi))
-                {
-                    string o = p.StandardOutput.ReadToEnd();
-                    string e = p.StandardError.ReadToEnd();
-                    if (!p.WaitForExit(15000))
-                    {
-                        try { p.Kill(); } catch { }
-                        output = o + e + " (timeout)";
-                        return -1;
-                    }
-                    output = (o + e).Trim();
-                    return p.ExitCode;
-                }
-            }
-            catch (Exception ex)
-            {
-                output = ex.Message;
-                return -1;
-            }
         }
 
         public static void ExtractResource(string name, string dest)
@@ -232,6 +200,9 @@ namespace KameraJernihSetup
 
         public static void Install(string profile, Action<string> log)
         {
+            bool installed = IsInstalled();
+            string previous = installed ? ProfileMode.Install(GetProfile()) : "auto";
+            profile = ProfileMode.Upgrade(installed, previous, profile);
             log("Install ke: " + InstallDir);
             KillTray();
             Directory.CreateDirectory(InstallDir);
@@ -247,22 +218,19 @@ namespace KameraJernihSetup
                 catch (Exception ex) { log("Catatan: gagal menyalin installer: " + ex.Message); }
             }
 
-            if (CameraPresent())
+            string output = "";
+            int code = 0;
+            bool failed = false;
+            if (!profile.StartsWith("auto"))
             {
-                bool ok = SetCacheUVCControl(true);
-                log(ok ? "CacheUVCControl=1 diset di registry kamera." : "Gagal set CacheUVCControl.");
+                code = ProfileMode.Run(CamctlPath, "apply " + profile, out output);
+                failed = ProfileMode.Result(profile, code, output) == null;
             }
-            else
-            {
-                log("Kamera VID_0C45&PID_6366 belum terdeteksi. Jalankan installer lagi setelah kamera muncul.");
-            }
-
+            else log("Otomatis menunggu perintah Ukur ulang di tray.");
+            profile = ProfileMode.AfterInstall(previous, profile, code, output);
             SaveProfile(profile);
             log("Profil default: " + profile);
-
-            string output;
-            int code = RunProcess(CamctlPath, "apply " + profile, out output);
-            log("camctl apply " + profile + " -> exit " + code + (output.Length > 0 ? " | " + output : ""));
+            if (!failed && CameraPresent() && SetCacheUVCControl(true)) log("CacheUVCControl=1 diset di registry kamera.");
 
             try
             {
@@ -289,7 +257,7 @@ namespace KameraJernihSetup
                 using (RegistryKey k = Registry.LocalMachine.CreateSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\KameraJernih"))
                 {
                     k.SetValue("DisplayName", "Kamera Jernih");
-                    k.SetValue("DisplayVersion", "1.0.0");
+                    k.SetValue("DisplayVersion", "1.1.0-dev");
                     k.SetValue("Publisher", "Kamera Jernih");
                     k.SetValue("InstallLocation", InstallDir);
                     k.SetValue("DisplayIcon", TrayPath);
@@ -311,6 +279,7 @@ namespace KameraJernihSetup
             }
             catch (Exception ex) { log("Gagal menjalankan tray app: " + ex.Message); }
 
+            if (failed) throw new InvalidOperationException("Aplikasi terpasang, profil sebelumnya dipertahankan. " + output);
             log("SELESAI. Kamera Jernih terpasang.");
         }
 
@@ -343,7 +312,7 @@ namespace KameraJernihSetup
                 if (File.Exists(CamctlPath))
                 {
                     string output;
-                    RunProcess(CamctlPath, "reset", out output);
+                    ProfileMode.Run(CamctlPath, "reset", out output);
                 }
             }
             catch { }
@@ -400,16 +369,6 @@ namespace KameraJernihSetup
         private Button _closeButton;
         private TextBox _logBox;
 
-        private static readonly string[] ProfileNames = { "natural", "balanced", "smooth", "clean", "maxclean", "default" };
-        private static readonly string[] ProfileLabels = {
-            "Natural 7.5 fps (default)",
-            "Balanced 15 fps",
-            "Smooth 30 fps",
-            "Clean 3.6 fps",
-            "Max Clean 1.6 fps",
-            "Default pabrik kamera"
-        };
-
         public SetupForm()
         {
             Text = "Kamera Jernih Setup";
@@ -453,7 +412,7 @@ namespace KameraJernihSetup
             _profileCombo.DropDownStyle = ComboBoxStyle.DropDownList;
             _profileCombo.Location = new Point(110, 120);
             _profileCombo.Size = new Size(240, 24);
-            for (int i = 0; i < ProfileLabels.Length; i++) _profileCombo.Items.Add(ProfileLabels[i]);
+            for (int i = 0; i < ProfileMode.Labels.Length; i++) _profileCombo.Items.Add(ProfileMode.Labels[i]);
             Controls.Add(_profileCombo);
 
             _installButton = new Button();
@@ -497,8 +456,8 @@ namespace KameraJernihSetup
             _statusLabel.ForeColor = installed ? Color.ForestGreen : Color.Firebrick;
             _cameraLabel.Text = "Kamera: " + (camera ? "terdeteksi (VID_0C45&PID_6366)" : "belum terdeteksi");
             _cameraLabel.ForeColor = camera ? Color.ForestGreen : Color.DarkOrange;
-            string p = Installer.GetProfile();
-            int idx = Array.IndexOf(ProfileNames, p);
+            string p = installed ? Installer.GetProfile() : "auto";
+            int idx = Array.IndexOf(ProfileMode.Names, p);
             _profileCombo.SelectedIndex = idx >= 0 ? idx : 0;
         }
 
@@ -512,7 +471,7 @@ namespace KameraJernihSetup
         {
             int idx = _profileCombo.SelectedIndex;
             if (idx < 0) idx = 0;
-            string profile = ProfileNames[idx];
+            string profile = ProfileMode.Names[idx];
             _installButton.Enabled = false;
             _uninstallButton.Enabled = false;
             _closeButton.Enabled = false;

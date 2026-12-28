@@ -37,21 +37,19 @@ namespace KameraJernih
         private string _appDir;
         private string _camctl;
         private string _readme;
-        private ToolStripMenuItem _header;
+        private ToolStripMenuItem _header, _measure, _apply;
         private Dictionary<string, ToolStripMenuItem> _profileItems = new Dictionary<string, ToolStripMenuItem>();
 
-        private static readonly string[] ProfileNames = { "natural", "balanced", "smooth", "clean", "maxclean", "default" };
-        private static readonly string[] ProfileLabels = {
-            "Natural 7.5 fps (default)",
-            "Balanced 15 fps",
-            "Smooth 30 fps",
-            "Clean 3.6 fps",
-            "Max Clean 1.6 fps",
-            "Default pabrik kamera"
-        };
+        internal delegate int CameraCommand(string args, out string output);
+        private readonly CameraCommand _run;
+        private readonly Action<string> _save;
 
-        public TrayContext()
+        public TrayContext() : this(LoadProfile(), SaveProfile, null) { }
+
+        internal TrayContext(string initial, Action<string> save, CameraCommand run)
         {
+            _save = save;
+            _run = run ?? RunProcess;
             _appDir = Path.GetDirectoryName(Application.ExecutablePath);
             _camctl = Path.Combine(_appDir, "camctl.exe");
             _readme = Path.Combine(_appDir, "README.md");
@@ -64,8 +62,7 @@ namespace KameraJernih
             _invoker.Size = new Size(1, 1);
             _invoker.Show();
 
-            _profile = LoadProfile();
-            if (Array.IndexOf(ProfileNames, _profile) < 0) _profile = "natural";
+            _profile = ProfileMode.Install(initial);
 
             _menu = new ContextMenuStrip();
             _header = new ToolStripMenuItem("Kamera Jernih");
@@ -74,19 +71,22 @@ namespace KameraJernih
             _menu.Items.Add(new ToolStripSeparator());
 
             ToolStripMenuItem profilesMenu = new ToolStripMenuItem("Profil kamera");
-            for (int i = 0; i < ProfileNames.Length; i++)
+            for (int i = 0; i < ProfileMode.Names.Length; i++)
             {
-                string name = ProfileNames[i];
-                ToolStripMenuItem item = new ToolStripMenuItem(ProfileLabels[i]);
+                string name = ProfileMode.Names[i];
+                ToolStripMenuItem item = new ToolStripMenuItem(ProfileMode.Labels[i]);
                 item.Click += delegate { SetProfile(name); };
                 _profileItems[name] = item;
                 profilesMenu.DropDownItems.Add(item);
             }
             _menu.Items.Add(profilesMenu);
 
-            ToolStripMenuItem applyItem = new ToolStripMenuItem("Terapkan sekarang");
-            applyItem.Click += delegate { RunCamctl("apply " + _profile, true); };
-            _menu.Items.Add(applyItem);
+            _measure = new ToolStripMenuItem("Ukur ulang");
+            _measure.Click += delegate { SetProfile("auto"); };
+            _menu.Items.Add(_measure);
+            _apply = new ToolStripMenuItem("Terapkan sekarang");
+            _apply.Click += delegate { SetProfile(_profile); };
+            _menu.Items.Add(_apply);
 
             ToolStripMenuItem resetItem = new ToolStripMenuItem("Reset ke default kamera");
             resetItem.Click += delegate { SetProfile("default"); };
@@ -109,18 +109,18 @@ namespace KameraJernih
             _icon.Icon = CreateCameraIcon();
             _icon.Text = "Kamera Jernih";
             _icon.ContextMenuStrip = _menu;
-            _icon.Visible = true;
-            _icon.DoubleClick += delegate { RunCamctl("apply " + _profile, true); };
+            _icon.Visible = run == null;
+            _icon.DoubleClick += delegate { if (!_profile.StartsWith("auto")) SetProfile(_profile); };
 
             UpdateChecks();
 
             _timer = new System.Windows.Forms.Timer();
             _timer.Interval = 10000;
-            _timer.Tick += delegate { RunCamctl("ensure " + _profile, false); };
-            _timer.Start();
+            _timer.Tick += delegate { RunCamctl(ProfileMode.Background(_profile, false), null); };
+            _timer.Enabled = !_profile.StartsWith("auto");
 
-            RunCamctl("apply " + _profile, false);
-            ShowBalloon("Kamera Jernih aktif", "Profil: " + _profile + ". Klik kanan ikon tray untuk ganti profil.");
+            RunCamctl(ProfileMode.Background(_profile, true), null);
+            if (_profile == "auto") ShowBalloon("Otomatis", "Klik kanan ikon tray lalu pilih Ukur ulang.");
         }
 
         private static string LoadProfile()
@@ -147,7 +147,7 @@ namespace KameraJernih
                 }
             }
             catch { }
-            return "natural";
+            return "auto";
         }
 
         private static void SaveProfile(string p)
@@ -170,17 +170,19 @@ namespace KameraJernih
 
         private void UpdateChecks()
         {
+            bool auto = _profile.StartsWith("auto");
             foreach (KeyValuePair<string, ToolStripMenuItem> kv in _profileItems)
-                kv.Value.Checked = string.Equals(kv.Key, _profile, StringComparison.OrdinalIgnoreCase);
-            _header.Text = "Kamera Jernih - " + _profile;
+                kv.Value.Checked = kv.Key == (auto ? "auto" : _profile);
+            if (_timer != null) _timer.Enabled = !auto;
+            _measure.Visible = auto;
+            _apply.Visible = !auto;
+            _header.Text = auto ? "Otomatis - " + (_profile == "auto" ? "belum diukur" : "terakhir " + _profile.Substring(5))
+                                : "Kamera Jernih - " + _profile;
         }
 
         private void SetProfile(string p)
         {
-            _profile = p;
-            SaveProfile(p);
-            UpdateChecks();
-            RunCamctl("apply " + p, true);
+            RunCamctl(p == "auto" ? "auto" : "apply " + p, p);
         }
 
         private void ShowBalloon(string title, string text)
@@ -195,55 +197,60 @@ namespace KameraJernih
             catch { }
         }
 
-        private void RunCamctl(string args, bool showBalloon)
+        private int RunProcess(string args, out string output)
         {
-            if (_busy) return;
-            if (!File.Exists(_camctl))
+            return ProfileMode.Run(_camctl, args, out output);
+        }
+
+        private string _lastError;
+
+        private void RunCamctl(string args, string request)
+        {
+            if (args == null) return;
+            if (_busy)
             {
-                if (showBalloon) ShowBalloon("Kamera Jernih", "camctl.exe tidak ditemukan di " + _appDir);
+                if (request != null) ShowBalloon("Kamera Jernih", "Proses sebelumnya masih berjalan.");
                 return;
             }
             _busy = true;
             ThreadPool.QueueUserWorkItem(delegate
             {
-                int code = -1;
-                string err = "";
+                string output;
+                int code = _run(args, out output);
                 try
                 {
-                    ProcessStartInfo psi = new ProcessStartInfo(_camctl, args);
-                    psi.CreateNoWindow = true;
-                    psi.UseShellExecute = false;
-                    psi.RedirectStandardOutput = true;
-                    psi.RedirectStandardError = true;
-                    psi.WorkingDirectory = _appDir;
-                    using (Process p = Process.Start(psi))
+                    _invoker.BeginInvoke((Action)delegate
                     {
-                        string output = p.StandardOutput.ReadToEnd();
-                        err = p.StandardError.ReadToEnd();
-                        if (!p.WaitForExit(15000))
+                        _busy = false;
+                        string result = ProfileMode.Result(request, code, output);
+                        if (code != 0 || (request != null && result == null))
                         {
-                            try { p.Kill(); } catch { }
-                            code = -1;
+                            string message = string.IsNullOrEmpty(output) || output.StartsWith("PARTIAL")
+                                ? "Profil gagal diterapkan. Periksa kamera." : output;
+                            if (request != null || _lastError != message) ShowBalloon("Kamera Jernih", message);
+                            _lastError = message;
+                            return;
                         }
-                        else code = p.ExitCode;
-                    }
+                        _lastError = null;
+                        if (request == null) return;
+                        _profile = result;
+                        _save(result);
+                        UpdateChecks();
+                        ShowBalloon("Profil diterapkan", _header.Text);
+                    });
                 }
-                catch (Exception ex) { err = ex.Message; }
-                finally { _busy = false; }
-                if (showBalloon)
-                {
-                    if (code == 0) ShowBalloon("Kamera Jernih", "Profil diterapkan: " + _profile);
-                    else ShowBalloon("Kamera Jernih", "Gagal menerapkan profil. Kamera tidak ditemukan atau sedang dipakai.");
-                }
+                catch (InvalidOperationException) { } // Tray sudah ditutup.
             });
         }
 
-        private void ExitApp()
+        private void ExitApp() { ExitThread(); }
+
+        protected override void ExitThreadCore()
         {
             try { _timer.Stop(); } catch { }
             try { _icon.Visible = false; _icon.Dispose(); } catch { }
             try { _invoker.Close(); _invoker.Dispose(); } catch { }
-            ExitThread();
+            base.ExitThreadCore();
         }
 
         private static Icon CreateCameraIcon()

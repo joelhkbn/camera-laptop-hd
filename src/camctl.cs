@@ -125,6 +125,7 @@ namespace CamCtl
     {
         public string Name;
         public string DevicePath;
+        internal IMoniker Moniker;
         public IBaseFilter Filter;
         public IAMVideoProcAmp ProcAmp;
         public IAMCameraControl CamCtrl;
@@ -166,7 +167,7 @@ namespace CamCtl
 
         static readonly Profile[] Profiles = new Profile[]
         {
-            new Profile("natural",  "Natural 7.5 fps (default) - warna paling natural, gerakan cukup", -3, 0, 48, 40, 120, 128, 0, 3, 1, true, 4600),
+            new Profile("natural",  "Natural 7.5 fps - warna paling natural, gerakan cukup", -3, 0, 48, 40, 120, 128, 0, 3, 1, true, 4600),
             new Profile("balanced", "Balanced 15 fps - lebih halus, sedikit lebih pucat", -4, 20, 32, 40, 150, 128, 0, 3, 1, true, 4600),
             new Profile("smooth",   "Smooth 30 fps - paling halus, warna paling pucat (butuh cahaya)", -5, 40, 32, 44, 180, 128, 0, 3, 1, true, 4600),
             new Profile("clean",    "Clean 3.6 fps - lebih terang & bersih, gerakan tersendat", -2, 0, 16, 36, 110, 128, 0, 3, 1, true, 4600),
@@ -198,36 +199,33 @@ namespace CamCtl
                     d.DevicePath = o as string;
                 }
                 catch { }
-                try
-                {
-                    Guid iid = typeof(IBaseFilter).GUID;
-                    object fo;
-                    m[0].BindToObject(null, null, ref iid, out fo);
-                    IBaseFilter f = (IBaseFilter)fo;
-                    d.Filter = f;
-                    d.ProcAmp = f as IAMVideoProcAmp;
-                    d.CamCtrl = f as IAMCameraControl;
-                }
-                catch { }
+                d.Moniker = m[0];
                 list.Add(d);
             }
             return list.ToArray();
         }
 
+        static Device Bind(Device d)
+        {
+            try
+            {
+                Guid iid = typeof(IBaseFilter).GUID;
+                object fo;
+                d.Moniker.BindToObject(null, null, ref iid, out fo);
+                IBaseFilter f = (IBaseFilter)fo;
+                d.Filter = f;
+                d.ProcAmp = f as IAMVideoProcAmp;
+                d.CamCtrl = f as IAMCameraControl;
+            }
+            catch { }
+            return d;
+        }
+
         static Device FindCamera()
         {
             Device[] devs = Enumerate();
-            foreach (Device d in devs)
-            {
-                if (d.DevicePath != null && d.DevicePath.IndexOf("vid_0c45&pid_6366", StringComparison.OrdinalIgnoreCase) >= 0)
-                    return d;
-            }
-            foreach (Device d in devs)
-            {
-                if (d.Name != null && string.Equals(d.Name, "USB Camera", StringComparison.OrdinalIgnoreCase))
-                    return d;
-            }
-            return null;
+            int index = Adaptive.Select(Array.ConvertAll(devs, d => d.DevicePath));
+            return index < 0 ? null : Bind(devs[index]);
         }
 
         static Profile GetProfile(string name)
@@ -339,6 +337,7 @@ namespace CamCtl
                 if (hr != 0 && hr != 1) return false;
                 Thread.Sleep(350);
                 mc.Stop();
+                graph.RemoveFilter(d.Filter);
                 if (verbose) Console.WriteLine("warmup: stopped");
                 return true;
             }
@@ -347,6 +346,13 @@ namespace CamCtl
                 if (verbose) Console.WriteLine("warmup: exception " + ex.Message);
                 return false;
             }
+        }
+
+        static bool CanWrite(Device target)
+        {
+            if (Warmup(target)) return true;
+            Console.WriteLine("Kamera sibuk atau stream tidak dapat dibuka.");
+            return false;
         }
 
         static bool ApplyProfile(Device d, Profile p, bool warmup)
@@ -364,8 +370,8 @@ namespace CamCtl
             hr |= d.ProcAmp.Set(P_BACKLIGHT, p.Backlight, 2);
             hr |= d.ProcAmp.Set(P_GAIN, p.Gain, 2);
             hr |= d.CamCtrl.Set(C_EXPOSURE, p.Exposure, 2);
-            if (warmup) Warmup(d);
-            return hr == 0;
+            if (hr == 0 && warmup && !Warmup(d)) return false;
+            return hr == 0 && MatchesProfile(d, p);
         }
 
         static bool MatchesProfile(Device d, Profile p)
@@ -389,6 +395,7 @@ namespace CamCtl
 
         static void PrintProfiles()
         {
+            Console.WriteLine("auto       Otomatis - ukur sekali, Balanced atau Smooth");
             foreach (Profile p in Profiles)
                 Console.WriteLine(string.Format("{0,-10} {1}", p.Name, p.Description));
         }
@@ -405,7 +412,7 @@ namespace CamCtl
             if (args.Length == 0 || args[0] == "list")
             {
                 Device[] devs = Enumerate();
-                foreach (Device d in devs) Dump(d);
+                foreach (Device d in devs) Dump(Bind(d));
                 return 0;
             }
             string cmd = args[0].ToLower();
@@ -417,6 +424,7 @@ namespace CamCtl
             if (cmd == "help" || cmd == "--help" || cmd == "-h")
             {
                 Console.WriteLine("camctl - kontrol UVC kamera USB Camera (VID_0C45&PID_6366)");
+                Console.WriteLine("  auto                     ukur sekali dan terapkan Balanced atau Smooth");
                 Console.WriteLine("  list                     tampilkan semua kamera & kontrol");
                 Console.WriteLine("  profiles                 daftar profil");
                 Console.WriteLine("  apply [profil]           terapkan profil (default: natural) + warm-up");
@@ -428,13 +436,40 @@ namespace CamCtl
                 return 0;
             }
 
+            if (cmd != "status" && Adaptive.Busy())
+            {
+                Console.WriteLine("Kamera sibuk atau akses tidak dapat dipastikan. Tutup aplikasi kamera.");
+                return 3;
+            }
             Device target = FindCamera();
             if (target == null)
             {
-                Console.WriteLine("Kamera USB Camera (VID_0C45&PID_6366) tidak ditemukan.");
+                Console.WriteLine("Kamera target tidak ditemukan atau ada lebih dari satu perangkat yang cocok.");
                 return 1;
             }
 
+            if (cmd == "auto")
+            {
+                try
+                {
+                    int y = Adaptive.Measure(target);
+                    string name = ProfileMode.Choose(y);
+                    if (name == null) throw new InvalidOperationException();
+                    Profile selected = GetProfile(name);
+                    if (!MatchesProfile(target, selected) && !ApplyProfile(target, selected, true))
+                    {
+                        Console.WriteLine("Gagal menerapkan atau memverifikasi profil " + name);
+                        return 2;
+                    }
+                    Console.WriteLine("OK " + name + " Y=" + y);
+                    return 0;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Kamera sibuk atau pengukuran gagal (0x" + ex.HResult.ToString("X8") + ").");
+                    return 3;
+                }
+            }
             if (cmd == "warmup")
             {
                 bool ok = Warmup(target, true);
@@ -447,6 +482,7 @@ namespace CamCtl
                 PrintStatus(target, p);
                 return 0;
             }
+            if ((cmd == "reset" || cmd == "set") && !CanWrite(target)) return 3;
             if (cmd == "apply" || cmd == "ensure")
             {
                 string pname = args.Length > 1 ? args[1] : "natural";
@@ -457,6 +493,7 @@ namespace CamCtl
                     Console.WriteLine("OK " + p.Name + " (sudah sesuai)");
                     return 0;
                 }
+                if (!CanWrite(target)) return 3;
                 bool ok = ApplyProfile(target, p, true);
                 Console.WriteLine((ok ? "OK " : "PARTIAL ") + p.Name);
                 return ok ? 0 : 2;
@@ -481,7 +518,7 @@ namespace CamCtl
                     try
                     {
                         Device d = FindCamera();
-                        if (d != null && !MatchesProfile(d, p)) ApplyProfile(d, p, true);
+                        if (d != null && !Adaptive.Busy() && !MatchesProfile(d, p) && CanWrite(d)) ApplyProfile(d, p, true);
                     }
                     catch { }
                     Thread.Sleep(interval * 1000);
