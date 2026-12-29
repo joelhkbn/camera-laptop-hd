@@ -14,8 +14,16 @@ class NeutralChecks {
         if(wall[0]!=142) throw new Exception("luma changed");
         if(wall[uv+1]>136) throw new Exception("red patch "+wall[uv+1]);
     }
+    static void CheckWarmth() {
+        const int uv=1280*720;
+        // Midtone kulit tetap mendapat kehangatan lembut tanpa menggeser dinding terang.
+        var skin=Sample(90,127,130);
+        new Neutral().Apply(skin);
+        if(skin[uv+1]<131 || skin[uv+1]>138 || skin[uv]>127) throw new Exception("midtone warmth "+skin[uv]+"/"+skin[uv+1]);
+    }
     static void Main(){
         CheckNoRedPatch();
+        CheckWarmth();
         var c=new Neutral();
         var x=Sample(180,121,133);
         c.Apply(x);

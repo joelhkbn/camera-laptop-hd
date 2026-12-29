@@ -5,10 +5,10 @@ using System.Threading;
 
 internal sealed class Session {
     // Penghalusan spasial ringan tanpa perataan temporal agar gerakan tidak berbayang.
-    // Kroma diratakan agar noise warna tidak menjadi bercak; suhu 6000 tanpa vibrance.
+    // Kroma diratakan agar noise warna tidak menjadi bercak; suhu netral 6500 tanpa vibrance.
     internal const string Filter="format=yuv420p,removegrain=m0=3,boxblur=lr=0:lp=0:cr=3:cp=2,"+
         "lutyuv=y='16+219*pow(max(val-16,0)/219,0.42)',"+
-        "eq=saturation=1.08:contrast=1.03,colortemperature=temperature=6000,"+
+        "eq=saturation=1.08:contrast=1.03,colortemperature=temperature=6500,"+
         "eq=contrast=1.35,unsharp=5:5:0.8:5:5:0,format=nv12";
     static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Tray=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),@"KameraJernih\KameraJernih.exe");
@@ -376,6 +376,10 @@ internal sealed class Neutral {
                 int blue=frame[i],red=frame[i+1];
                 int weight=Limit(light-104,0,64);
                 int du=a*weight/64, dv=b*weight/64;
+                // Kehangatan lembut hanya di midtone; area terang tetap netral.
+                int warm=Limit(Math.Min(light-40,145-light),0,32);
+                du-=(warm+16)/32;
+                dv+=(warm*2+16)/32;
                 frame[i]=(byte)Limit(blue+du,0,255);
                 frame[i+1]=(byte)Limit(red+dv,0,255);
             }
