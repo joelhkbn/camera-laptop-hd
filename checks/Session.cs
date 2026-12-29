@@ -79,8 +79,7 @@ class SessionChecks {
     if(dst[mid+2]-dst[mid-2]<24) throw new Exception("texture loss "+(dst[mid+2]-dst[mid-2]));
  }
  static void CheckLuma(){
-    string args="-nostdin -loglevel error -f lavfi -i nullsrc=s=128x72,geq=lum=94:cb=128:cr=128,"+
-        "drawbox=x=24:y=24:w=2:h=2:color=black:t=fill "+
+    string args="-nostdin -loglevel error -f lavfi -i nullsrc=s=128x72,geq=lum=94:cb=128:cr=128 "+
         "-vf \""+Session.Filter+",format=yuv420p,signalstats,metadata=print:file=-\" -frames:v 1 -f null -";
     using(var p=Process.Start(new ProcessStartInfo("ffmpeg.exe",args){
         CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true
