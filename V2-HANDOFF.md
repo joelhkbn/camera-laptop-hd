@@ -13,7 +13,7 @@
 
 ## Status terverifikasi
 
-- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD kandidat **20ab52f** (`Warm V2 Natural color and raise contrast to reduce haze`). V1 publik tetap `v1.0.0`; V2 belum digabung ke `main` atau dirilis.
+- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD kandidat **b24b4f6** (`Preserve hair detail in V2 Natural with lighter removegrain and stronger unsharp`). V1 publik tetap `v1.0.0`; V2 belum digabung ke `main` atau dirilis.
 - Build dan installer aktif di `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-mint\bin`. Installer juga tersedia di `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`. Folder `bin` di induk `v2-x64` masih build lama. Jangan jalankan `pace.py` untuk memeriksa instalasi baru karena membuka bin lama dan membuat sesi sendiri.
 - Instalasi V2 terverifikasi. Awalan SHA-256 installer `ebae9e27e3e7`, KJSession `1cabe18658fc`, KameraJernihHD `ac8968f5af45`. Instalasi V1 tidak diubah. Tray V1 sebelumnya elevated menghalangi Mulai; tray sudah dijalankan ulang dengan hak biasa.
 - Mulai dan Stop panel terpasang lolos tanpa elevasi. Chrome offline 30 detik, 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel Berhenti, profil `MATCH balanced: yes`, dan tray V1 aktif. Periksa kembali saat meneruskan.
