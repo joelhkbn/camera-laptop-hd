@@ -7,3 +7,19 @@
 - **Kecerahan** adalah rata-rata luma 0–255 dari sampel RGB kamera target dalam memori. Ambang awal 125 memilih Smooth (target 30 fps) atau Balanced di bawahnya (target 15 fps). Target bukan jaminan laju aktual.
 - **Pemanasan** adalah pembukaan stream singkat agar kontrol UVC baru berlaku pada stream berikutnya.
 - **Kamera sibuk** berarti ada indikasi penggunaan kamera oleh aplikasi lain atau akses stream ditolak. Bila terdeteksi sebelum penerapan, batalkan tanpa menulis kontrol.
+
+## V2
+- **Kamera Jernih HD** adalah kamera virtual Windows 11 untuk pengguna aktif. Sumber Media Foundation mengirim NV12 1280 × 720 dengan target 30 frame unik per detik.
+- **Sesi V2** dimulai lewat Mulai. Hanya satu sesi boleh menguasai kamera target. Stop menutup kamera virtual, melepaskan kamera fisik dan mengembalikan profil manual serta tray V1 jika sebelumnya aktif.
+- **Frame terbaru** adalah gambar lengkap yang baru diterima dari kamera. Frame terpotong atau kedaluwarsa tidak boleh ditampilkan sebagai gambar baru.
+- **Sumber Media Foundation** adalah komponen Windows yang terdaftar untuk meneruskan gambar dari aplikasi V2 ke klien kamera melalui pipa lokal. Saat aliran putus, gambar menjadi hitam.
+- **Profil HD** adalah setelan sementara kamera target untuk Sesi V2 dengan exposure manual -5. Sebelum Mulai, simpan profil manual yang terverifikasi. Bila profil awal tidak dikenal, batalkan agar tidak kehilangan setelan.
+- **Pengendali sesi** adalah proses lokal yang mengawasi aliran, menghentikan sesi saat aplikasi ditutup dan memulihkan V1. Aplikasi tidak menyimpan gambar selama penggunaan biasa.
+- **Koreksi warna netral** mengurangi semburat warna pada bagian terang berdasarkan sampel yang mendekati abu-abu. Koreksi dibatasi, diperhalus antarframe dan dikurangi di bayangan agar warna kulit tetap alami.
+- **Pemulihan warna** adalah bagian dari Koreksi warna netral yang memperkuat warna merah yang lemah dan mengurangi semburat ungu pada tingkat terang menengah. Warna pekat, hitam dan sorotan terang tidak diperkuat.
+- **Gambar pembanding** adalah cuplikan kamera lain dalam pencahayaan yang sama untuk menilai warna saat pengujian lokal. Gambar ini tidak diperlukan saat menjalankan Sesi V2.
+- **Ketajaman adaptif** adalah pengolahan luma yang mempertegas batas objek dan meredam bintik pada area rata sesuai kontras di sekitarnya. Tahap ini mempertahankan warna hasil Koreksi warna netral dan tidak menambah frame.
+- **V2 Detail** adalah jalur pemrosesan dengan Koreksi warna netral dan Ketajaman adaptif di CPU.
+- **AI AMD** adalah jalur lokal Sesi V2 yang menjalankan model terlatih lewat OpenCL pada GPU AMD di atas V2 Detail. Jika jalur ini tidak tersedia atau terlalu lambat, Sesi V2 memakai V2 Detail saja.
+- **Peredaman noise AI** mengestimasi luma bersih dari sampel di sekitar piksel menggunakan model yang dilatih dengan pola sintetis.
+- **Super-resolution 2×** memperkirakan empat nilai luma per sampel dari bidang 640 × 360 untuk membentuk bidang 1280 × 720. Hasilnya dipadukan dengan luma kamera target. Resolusi keluaran kamera virtual tetap 1280 × 720.

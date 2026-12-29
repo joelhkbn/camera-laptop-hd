@@ -9,7 +9,7 @@ User minta kamera laptop diperbaiki sampai level assembly/low-level coding supay
 ## 2. Hardware & software
 
 - OS: Windows 11 x64 (build 26300), shell Git Bash (MSYS), PowerShell 5.1, .NET SDK 7.0.410, .NET Framework 4.8 (csc di `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`), ffmpeg 9.0.2 full build, OBS 32.1.2 terpasang, Python tidak ada (stub Microsoft Store), Node 24 ada.
-- Kamera: `USB Camera`, instance `USB\VID_0C45&PID_6366&MI_00\7&2138754&0&0000`, VID/PID Sonix/Microdia `0C45:6366`. Driver: Microsoft `usbvideo.sys` (`usbvideo.inf`, versi 10.0.26100.10248), bukan driver vendor. Service `usbvideo`, lower filter `WdmCompanionFilter` (SecureUSBVideo).
+- Kamera: `USB Camera`, instance `USB\VID_0C45&PID_6366&MI_00\<instance>`, VID/PID Sonix/Microdia `0C45:6366`. Driver: Microsoft `usbvideo.sys` (`usbvideo.inf`, versi 10.0.26100.10248), bukan driver vendor. Service `usbvideo`, lower filter `WdmCompanionFilter` (SecureUSBVideo).
 - Kamera lain: `e2eSoft iVCam` (virtual camera, diabaikan), `OBS Virtual Camera`, `LSVCam` (software).
 - GPU: AMD Radeon integrated + MuMuPlayer Virtual Display Adapter.
 - Format kamera (DirectShow/ffmpeg): MJPEG 1280x720 5–30 fps, MJPEG 640x480 5–30, MJPEG 320x240 5–30; YUY2 1280x720 10 fps, YUY2 640x480 10–30, YUY2 320x240 5–30. **Tidak ada 1920x1080** (penting: repo `sonix_imx290` mengira kamera ini 1080p; unit laptop ini hanya 720p).
@@ -90,7 +90,7 @@ Catatan: angka YAVG/SAT bergantung cahaya ruangan; user sempat menyalakan/memati
 ## 7. Persistensi setelan (CacheUVCControl)
 
 - Microsoft docs: `CacheUVCControl` DWORD 1 di device HW registry key (`HKLM\SYSTEM\CurrentControlSet\Enum\USB\<Device ID>\<Instance ID>\Device Parameters`) membuat driver UVC meng-cache kontrol VideoProcAmp (Brightness, Contrast, Gain, Gamma, Hue(+Auto), Saturation, Sharpness, WhiteBalance(+Auto)) melintasi S3/reboot. Exposure/Backlight tidak disebut di daftar.
-- Sudah diset `CacheUVCControl=1` di `...\VID_0C45&PID_6366&MI_00\7&2138754&0&0000\Device Parameters` (via elevated PowerShell).
+- Sudah diset `CacheUVCControl=1` di `...\VID_0C45&PID_6366&MI_00\<instance>\Device Parameters` (via elevated PowerShell).
 - Setelah `pnputil /restart-device`, semua nilai (termasuk Exposure -4) masih sama. Tapi restart-device belum tentu memutus power; uji power-cycle dengan `pnputil /disable-device` gagal karena butuh reboot ("System reboot is needed..."); device tetap OK dan tidak jadi disabled. **Uji persistensi setelah reboot penuh belum dilakukan.** Tray app + Startup shortcut tetap akan apply ulang saat login, jadi aman walau CacheUVCControl tidak meng-cache Exposure.
 - Catatan: docs HLK menyebut CacheUVCControl deprecated di Win11 ("test ensures drivers do not opt-in"); perlu verifikasi di reboot nyata.
 
@@ -161,3 +161,41 @@ Catatan: angka YAVG/SAT bergantung cahaya ruangan; user sempat menyalakan/memati
 - Saat FFmpeg mengunci kamera, percobaan manual dan Otomatis keduanya ditolak dengan kode 3. Pemeriksaan stream sebelum menulis diperlukan karena indikasi Windows saja tidak cukup.
 - 305 pemeriksaan termasuk menu tray simulasi lulus. Build dan isi installer terverifikasi. Belum ada uji instalasi elevated V1.1, reboot, dua perangkat fisik identik atau kalibrasi ambang 125 di ruangan terang. Uji berikutnya perlu membandingkan pencahayaan dan frame rate aktual untuk beberapa profil awal.
 - Gunakan src/build-all.cmd untuk membangun ulang. Perintah kompilasi satu file pada bagian 10 hanya untuk versi lama.
+
+## 12. V2 dijeda 29 Desember 2026
+
+Baca [laporan serah terima V2](V2-HANDOFF.md) sebelum melanjutkan. Registrasi sumber Windows berhasil, pengiriman video ke aplikasi belum teruji. Tray V1 sudah aktif kembali dan profil Balanced terverifikasi. Lanjut dari dim.mkv dan tes integrasi sintetis.
+
+## 13. Preview V2 dan koreksi warna, 29 Desember 2026
+
+- Lihat [petunjuk build dan pemakaian](v2/README.md). Pengendali sesi menjaga satu sesi manual, memakai kamera target lewat DirectShow MJPEG 720p, menyaring dengan FFmpeg dan mengirim Frame terbaru NV12 ke sumber Media Foundation. Penutupan koneksi pipa diperbaiki setelah sesi kedua di Chrome tampil hitam. Dua pembukaan berikutnya menampilkan pola yang berubah.
+- Profil HD menggunakan exposure -5, gain 13, brightness 32, contrast 40, gamma 162 dan sharpness 2. Filter memakai tiga thread. Koreksi warna netral mencari area terang dengan chroma dekat netral dan memperhalus pergeseran U/V antarframe. Pengukuran dinding kiri pada dua preview Chrome lokal berubah dari U 122,2 ke 128,3. Masih ada noise di bayangan saat cahaya rendah.
+- Uji Chrome lokal 1280×720 selama 30 detik setelah pengaturan waktu pengiriman menghasilkan 900 frame pada track, 893 callback preview. Sesudah koreksi warna, 899 frame pada track dan 891 callback preview. Semua sidik sampel berbeda dalam setiap kelompok. Sidik track memakai canvas 32×18 dan preview 16×9. Ini tidak mengukur latensi atau membuktikan 30 frame sensor unik tiap detik.
+- Preview Windows Camera terlihat sebelum koreksi warna. Chrome sempat melaporkan Device in use selama Windows Camera aktif. Uji aplikasi satu per satu. Zoom Settings belum bisa ditargetkan dengan andal dan Meet belum diuji langsung. Tidak bergabung rapat atau mengunggah gambar.
+- Tes 305 pemeriksaan V1, 25 pemeriksaan V2, sesi, panel dan koreksi warna lulus. Mulai, Stop, penolakan sesi kedua dan pemulihan Balanced telah diuji. V1 aktif lagi, KJHost dan FFmpeg berhenti. DLL terpasang tetap sama. Belum menguji pencopotan, kegagalan paksa pengendali, latensi, pengujian cahaya terang dan kompatibilitas semua aplikasi. Semua cuplikan dan paket lokal terpisah dari Git.
+
+## 14. Kalibrasi dengan Gambar pembanding, 29 Desember 2026
+
+- Sesuai permintaan pengguna, iVCam menjadi sumber Gambar pembanding lokal untuk satu pengujian. Aplikasi tetap membuka hanya kamera target. Tidak mengubah setelan iVCam atau mengirim gambar ke pihak lain.
+- Rekaman laptop 1280×720 dan iVCam 640×480 dibuat dalam satu proses dengan pencahayaan sama. Perbandingan memakai frame indeks 70 pada kedua rekaman. Dua hasil V2 berasal dari frame laptop yang sama dengan riwayat filter sejak awal. Gambar pembanding dicerminkan dan bidang hitam dipotong untuk menyamakan arah. Kedua kamera berbeda sudut dan tidak tersinkronisasi di tingkat sensor.
+- Koreksi warna netral sekarang memisahkan area terang dari Pemulihan warna. Filter membuang bintik luma sebelum memperbesar kontras dan memakai presisi 10 bit di tengah pemrosesan. Keluaran tetap NV12 8 bit. Pada satu area pipi, median Y/U/V sebelum dan sesudah masing-masing 83/129/133 dan 86/118/144, sedangkan iVCam 92/116/143. Di dinding 174/127/128 menjadi 185/127/127, sedangkan iVCam 185/120/129. Ini pemeriksaan sampel lokal. Dinding V2 lebih netral, bayangan masih berisik dan detail halus belum menyamai HP.
+- Tes baru gagal lebih dulu pada warna ungu, luma, variasi merah kecil dan bintik gelap. Setelah perubahan, 305 pemeriksaan V1, 25 pemeriksaan V2, sesi, panel dan Koreksi warna netral lulus. Chrome lokal menerima 898 frame dengan sidik berbeda dan 894 callback preview dalam 30 detik pada versi akhir. Sesi kedua ditolak. Setelah Stop, Balanced terverifikasi dan tray V1 aktif kembali.
+- Paket lokal Kamera-Jernih-HD-V2-Warna berisi lima EXE, dua lisensi dan petunjuk. Delapan berkas hasil ekstraksi cocok dengan sumber. Komponen terpasang tidak berubah. Uji warna ini belum mencakup Meet, Zoom atau Windows Camera dengan build baru.
+
+## 15. Ketajaman adaptif, 29 Desember 2026
+
+- Sesi V2 tetap manual. Setelah Koreksi warna netral, Ketajaman adaptif menghitung kontras pada dua skala, mengurangi bintik di area rata dan menahan penguatan di tepi yang sudah tajam. Koreksi diinterpolasi pada luma 1280×720. UV tetap. Filter FFmpeg memakai tujuh frame untuk peredaman temporal. Penajaman merata dihapus. Tidak ada perubahan pada DLL atau Profil HD.
+- Tes awal gagal untuk tepi lembut, garis tipis, halo siluet, batas blok dan tekstur berulang. Tes sesi sekarang juga memeriksa luma ekstrem, bidang bernoise dan UV. Setelah koreksi, sesi, panel, warna, 25 pemeriksaan V2 dan 305 pemeriksaan V1 lulus.
+- Perbandingan lokal memakai rekaman bagian 14. Keluaran V2 sebelumnya pada indeks 70 cocok byte demi byte dengan hasil arsip. Hasil baru cocok dengan keluaran Session.Pump. Pada 75 frame indeks 15–89, RMS selisih luma terhadap Gaussian sigma 3 piksel turun dari 1,158 ke 0,485 pada area dinding dan 3,146 ke 2,311 pada area gelap. Persentil 90 besar gradien luma setelah Gaussian sigma 2 di area mata naik 2,596 ke 3,274. Indikator ini juga dipengaruhi tekstur dan gerakan. Tidak mengukur resolusi optik atau akurasi terhadap HP.
+- Uji awal Chrome 893 frame dalam 30 detik. Setelah menghapus penajaman merata, uji akhir Chrome lokal dengan kamera target menerima 901 frame dengan sidik sampel berbeda dan 897 callback preview dalam jendela 30 detik. Pembukaan kedua ditolak, Stop memulihkan Balanced dan tray. Uji ini tidak mengukur latensi atau menjamin 30 frame sensor unik di setiap detik.
+- Paket lokal Kamera-Jernih-HD-V2-Detail terverifikasi setelah ekstraksi. Detail rambut dan wajah masih lebih lembut dari Gambar pembanding, terutama saat pencahayaan dari belakang. Pengujian ulang di Meet, Windows Camera dan Zoom belum dilakukan untuk build ini.
+
+## 16. AI AMD dan Super-resolution 2×, 29 Desember 2026
+
+- `v2/Ai.cs` menambahkan jalur AI AMD di atas V2 Detail: `Neutral` → `Detail` → model OpenCL `pool` + `restore` (Peredaman noise AI + Super-resolution 2×). Jika GPU AMD/OpenCL tidak tersedia atau terlalu lambat (`OverBudget`: ≥30 frame dan >18 ms/frame), `Ai` kembali ke V2 Detail saja. Panel menampilkan `AI AMD` atau `V2 Detail`.
+- Model `v2/model/luma.bin` (2492 float) dilatih dari pola sintetis oleh `v2/model/train.py`; kernel `v2/model/luma.cl`; validasi `checks/model.py` lulus (flat std 1,71; edge MAE 7,08 → 1,76). Tidak ada ketergantungan Python saat aplikasi berjalan.
+- Tes: 305 pemeriksaan V1 lulus; CheckV2 25, Session, UI, Neutral, dan AiChecks fallback lulus. `AiChecks.exe gpu` di AMD Radeon gfx1035 lulus: noise power 0,013, edge 57,3, 8,48 ms/frame (termasuk Detail sebelum AI). `AiChecks` tanpa argumen menguji fallback CPU.
+- Chrome lokal 1280×720 selama 30 detik dengan build AI: `Aktif | AI AMD`; track 898 frame dengan 898 sidik sampel berbeda (canvas 32×18), preview 895 callback dengan 895 sidik berbeda (16×9), status sesi ~30 fps dan 901 frame terkirim. Sesi kedua ditolak (`Sesi V2 sudah aktif`), Stop mengembalikan Balanced dan tray V1; KJHost/FFmpeg berhenti. Ini belum mengukur latensi atau membuktikan 30 frame sensor unik tiap detik.
+- Perbandingan lokal dari timestamp yang sama: `laptop.mkv` frame 70 diproses V2 Detail dan V2 AI AMD; `phone.mkv` frame 70 sebagai Gambar pembanding. Di area wajah, gradien luma Detail 2,10 vs AI 2,08; std dinding Detail 9,11 vs AI 9,28. AI lebih bersih dan halus, tetapi detail mata/rambut masih di bawah HP. Perbandingan dan screenshot Chrome ada di `D:\Codex\Outputs\camera-laptop-hd\v2\ai-20261229-0835\` (`V2-AI-AB.png`, `chrome-track.png`), di luar Git.
+- Paket lokal `Kamera-Jernih-HD-V2-AI` dan zip-nya ada di `D:\Codex\Outputs\camera-laptop-hd\v2\`; delapan berkas hasil ekstraksi cocok SHA-256 dengan build. Komponen terpasang (DLL/CLSID) tidak berubah; tidak perlu pasang ulang. V1 tetap aktif dan Balanced terverifikasi.
+- Belum diuji dengan build AI: Meet, Zoom, Windows Camera; pengujian aplikasi sebelumnya (Chrome, Windows Camera) memakai build sebelum AI. Kualitas AI pada cahaya terang dan gerakan cepat belum diuji terpisah.

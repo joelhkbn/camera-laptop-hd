@@ -155,7 +155,7 @@ namespace CamCtl
         }
     }
 
-    public static class Program
+    public static partial class Program
     {
         static readonly string[] ProcNames = { "Brightness", "Contrast", "Hue", "Saturation", "Sharpness", "Gamma", "ColorEnable", "WhiteBalance", "BacklightCompensation", "Gain" };
         static readonly string[] CamNames = { "Pan", "Tilt", "Roll", "Zoom", "Exposure", "Iris", "Focus" };
