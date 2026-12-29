@@ -1,53 +1,52 @@
-> Arsip sebelum implementasi. Untuk status terbaru baca [DIARY bagian 16](DIARY.md) dan [panduan V2](v2/README.md).
+# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 12.20 WITA
 
-# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 02.22 WITA
+Dokumen ini adalah status terkini untuk melanjutkan pekerjaan. Riwayat lengkap ada di [DIARY.md](DIARY.md) bagian 16–18 dan panduan pemakaian di [v2/README.md](v2/README.md). Arsip handover lama 02.22 WITA sudah digantikan; jangan memakai angka atau status dari arsip itu.
 
-**Berhenti atas permintaan pengguna karena kuota.** Pengembangan terputus saat Codex restart di tengah kalibrasi. Setelah restart, tray V1 sempat mati dan kamera tertinggal pada exposure -5, gain 13, sharpness 2. Tray asli sudah dijalankan kembali. Status akhir terverifikasi `MATCH balanced: yes`, proses KameraJernih ada, KJHost dan FFmpeg tidak berjalan. Komponen COM V2 masih terpasang. Jangan pasang ulang tanpa memeriksa keadaan lokal.
+## Ringkasan status
 
-## Tujuan dan keputusan yang sudah disetujui
+- Repo lokal: `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD **fd4575c** (`Default V2 to Neutral-only V2 Natural to remove watercolor motion artifacts`), sudah di-push ke `origin/develop/v2-camera`. `main` ada di `c39c53e`. **V2 belum di-merge dan belum dirilis.**
+- V1 publik: `https://github.com/joelhkbn/camera-laptop-hd`, rilis `v1.0.0` di `https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0` berisi `KameraJernih-Setup.exe`, `KameraJernih-1.0.0.zip`, dan `SHA256SUMS`.
+- Perubahan terakhir: default Sesi V2 sekarang **V2 Natural** (Koreksi warna netral saja, tanpa Ketajaman adaptif atau AI). Panel menampilkan `Aktif | V2 Natural`. `V2 Detail` dan `AI AMD` tetap ada di kode dan tes sebagai jalur eksperimental, tetapi tidak dipakai default karena menimbulkan efek cat air saat objek bergerak.
+- Build V2 Natural ada di `D:\Codex\Build\camera-laptop-hd\v2-x64\bin\`. Installer single-file `KameraJernihHD-Setup.exe` (796.672 byte, 12.18 WITA) sudah dibangun ulang dan disalin ke `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`.
+- **Installer baru belum dipasang.** `C:\Program Files\KameraJernihHD\` masih berisi build 12.03 WITA (Balanced HD + AI/Detail). Hash `KJSession.exe` dan `KameraJernihHD.exe` terpasang berbeda dari build; `KJHost.exe` dan `KJSource.dll` sama.
+- Saat handover dibuat, sesi V2 pengguna masih aktif dari build terpasang: `KameraJernihHD.exe`, `KJHost.exe`, `KJSession.exe`, dan `ffmpeg.exe` berjalan. Karena sesi V2 aktif, tray V1 sedang mati; profil kamera terverifikasi `MATCH balanced: yes`. **Jangan kill paksa.** Minta pengguna klik **Stop** di panel lebih dulu.
 
-- Target gambar mendekati referensi HP di comparison.png sambil mempertahankan 1280×720, 30 frame unik/detik. Jangan menyamakan FPS nominal dengan FPS aktual. Berikan screenshot pembanding, lihat sendiri kualitasnya.
+## Yang sudah terbukti
+
+- Tes V1: 305 pemeriksaan lulus.
+- Tes V2: `CheckV2` 25 lulus; `Session`, `UI`, `Neutral`, dan `AiChecks` fallback lulus; `AiChecks.exe gpu` lulus di AMD Radeon gfx1035 (10,49 ms/frame). `py checks/model.py` lulus.
+- Chrome lokal 30 detik dengan build Balanced + AI/Detail (sebelum V2 Natural): track 481/481 frame unik, preview 478/478 unik, status ~16 fps, Stop memulihkan Balanced dan tray V1. Screenshot: `D:\Codex\Outputs\camera-laptop-hd\v2\user-video-1151\chrome-balanced\chrome-track.png`.
+- Pemeriksaan frame rekaman pengguna: frame setelah filter FFmpeg + Koreksi warna netral terlihat natural; setelah `Detail` dan `AI AMD`, area wajah/kulit menjadi blotchy/painterly dan terbaca sebagai cat air saat bergerak. Karena itu default dipindah ke V2 Natural.
+- Installer 12.03 WITA pernah di-install elevated `/install /nolaunch` (exit 0): file ke `C:\Program Files\KameraJernihHD\`, `KJRegister install` exit 0, shortcut Start Menu, entri Uninstall. Hash file terpasang cocok dengan build saat itu.
+- V1.1 `camctl.exe` ada di `D:\Codex\Build\camera-laptop-hd\adaptive-x64\src\camctl.exe`; gunakan ini, bukan `src\camctl.exe` lama.
+
+## Keputusan dan batasan yang masih berlaku
+
+- Target gambar mendekati referensi HP di `comparison.png`, 1280×720. Target 30 fps tidak lagi dikejar; kualitas di adegan redup/backlight lebih penting dan target sesi sekarang 15 fps.
 - Nama kamera Windows **Kamera Jernih HD**. Tombol **Mulai** dan **Stop** manual, tanpa aktivasi saat login. Stop melepaskan kamera fisik, mengakhiri kamera virtual, memulihkan profil dan tray V1 sesuai keadaan awal. V1 tetap terpasang berdampingan. UAC untuk komponen V2 sudah diizinkan.
-- Prioritas preview lokal Chrome/Meet, Windows Camera dan Zoom (tersedia di mesin ini). Jangan bergabung ke rapat atau mengirim gambar. Uji aplikasi lain sesuai ketersediaan. Tidak boleh mengklaim semua aplikasi kompatibel dari hasil satu klien.
-- Izin pengambilan gambar lokal di D: saja. Jangan unggah video, screenshot, jalur perangkat lengkap, atau data pribadi ke GitHub, model eksternal, atau subagen. Tidak memakai OBS/iVCam. Commit dan push branch pengembangan setelah QA lulus, tanpa rilis atau merge otomatis.
-- Baca AGENTS.md/instruksi sesi dan ubiquitous_language.md. Batas di atas telah disepakati. TDD red–green–clean, definisikan istilah baru dahulu. Hanya delegasi gratis terverifikasi lewat efisiensi.py dengan contoh sintetis. Jangan bergantung pada variabel tool dari sesi lama.
+- Prioritas preview lokal Chrome/Meet, Windows Camera, dan Zoom. Jangan bergabung ke rapat atau mengirim gambar. Jangan mengklaim semua aplikasi kompatibel dari hasil satu klien.
+- Izin pengambilan gambar lokal di D: saja. Jangan unggah video, screenshot, jalur perangkat lengkap, atau data pribadi ke GitHub, model eksternal, atau subagen. Tidak memakai OBS/iVCam.
+- Commit dan push branch pengembangan setelah QA lulus, tanpa merge atau rilis otomatis.
+- Baca `AGENTS.md`/instruksi sesi dan `ubiquitous_language.md`. TDD red–green–clean, definisikan istilah baru dahulu. Jangan bergantung pada variabel tool dari sesi lama.
 
-## Lokasi dan yang sudah terbukti
+## Belum terbukti / risiko
 
-Repo lokal di D:\ChatGPT\camera-laptop-hd. Branch **develop/v2-camera**, HEAD **2de5f71** dari develop/v1.1-adaptive. Belum ada commit atau push V2. Perubahan masih di working tree, termasuk file untracked di v2/ dan checks/V2.cs. Jangan checkout bersih atau git clean. Build V1 di src/ adalah biner lama. Gunakan camctl V1.1 dari lokasi build di bawah.
-
-- Build V2 di D:\Codex\Build\camera-laptop-hd\v2-x64. Di bin ada KJHost.exe, KJSource.dll dan KJRegister.exe. Mesin Windows 11 x64, Ryzen 5 6600H, MSVC 14.44, SDK 10.0.26100.0, FFmpeg 9.0.2. v2/native.ps1 memakai checkout VCamSample dan WIL berlisensi MIT yang dipatok ke commit tertentu. File lisensi ada di v2/.
-- v2/MediaStream.cpp dan FrameGenerator.h mengadaptasi Media Foundation untuk NV12 1280×720, 30/1. Klien membaca pipa lokal KameraJernihHD.8bd55803 dan menampilkan hitam bila gagal membaca. v2/Frames.cs menyediakan pengirim C# dengan buffer terbaru 1.382.400 byte, kedaluwarsa 400 ms. Tes checks/V2.cs red saat kelas belum ada lalu **16 pemeriksaan lulus**. Belum membuktikan pengiriman lewat Windows Frame Server.
-- v2/Register.cs membungkus DLL. KJRegister.exe setup dengan UAC berhasil. V1 sudah dijalankan kembali tanpa elevasi. DLL di C:\Program Files\KameraJernihHD\KJSource.dll dan registrasi HKLM\SOFTWARE\Classes\CLSID\{8BD55803-225A-4BD8-88D3-2AE1BA011881}\InprocServer32 diverifikasi. SHA-256 DLL terpasang dan hasil build sama, 6B2E970809221ABC986C2B72EA405CE1A4153465DC4F0637B5A14DECA9202D9B.
-- KJHost.exe sebelum registrasi mendapat 80040154, sesudah registrasi mencetak 00000000 dan keluar 0 saat stdin ditutup. Ini hanya uji Start/Remove. Host harus tetap hidup dengan stdin terbuka selama sesi. Kirim newline untuk Stop. Saat host mati perangkat sesi tidak diharapkan tetap muncul. Perintah remove dengan UAC tersedia untuk melepas DLL dan CLSID khusus V2, belum diuji. Jangan jalankan hanya karena melanjutkan sesi.
-- **Belum ada aplikasi pengendali V2**, tombol, integrasi capture → filter → Frames → host, installer lengkap, verifikasi frame lewat klien, atau screenshot perbandingan V2 final. Jangan menyebut V2 siap pakai.
-
-## Eksperimen kamera yang berhenti di tengah jalan
-
-Folder lokal D:\Codex\Outputs\camera-laptop-hd\v2. Target fisik satu USB VID_0C45&PID_6366&MI_00, pilih berdasarkan jalur DirectShow unik, jangan nama generik. MJPEG 1280×720 pada permintaan 30 fps. Profil Smooth memakai exposure -5, gain 40, brightness 32, contrast 44, gamma 180, sharpness 3. Saat V1 masih aktif, tray mereset Smooth ke Balanced dalam 10 detik. cal.mkv hanya 299 paket dalam 12 detik. Jangan jadikan seluruh klip itu bukti 30 FPS. raw.png dan check1.png adalah eksperimen frame 50 dengan noise berat, bukan hasil akhir. Filter awal berjalan sekitar 94 fps offline saja.
-
-Saat tray dijeda, semua kandidat memakai exposure -5, sharpness 2, WB auto, saturasi 128. Urutan parameter berikut gain / brightness / contrast / gamma.
-
-| Kandidat | Nilai | Hasil |
-|---|---|---|
-| dim | 4 / 32 / 40 / 170 | dim.mkv terverifikasi 80 paket, 2,666 detik, 1280×720. Periksa visual dan frame unik sebelum merekam ulang. |
-| mid | 13 / 32 / 40 / 162 | Terputus saat perubahan kontrol, tidak ada mid.mkv. |
-| gain | 22 / 24 / 38 / 160 | Belum dilakukan. |
-
-Filter FFmpeg awal untuk dibandingkan dan diperbaiki, jangan langsung dijadikan preset final.
-
-```text
-format=yuv420p,hqdn3d=6:9:8:12,gblur=sigma=1.3:planes=6,lutyuv=y='if(lt(val,53),16+max(0,val-42)*1.1,28+190*(1-exp((53-val)/35)))':u='124+(val-128)*1.7':v='129+(val-128)*1.9',unsharp=9:9:0.72:5:5:0,format=nv12
-```
-
-Pembanding lama di D:\Codex\Outputs\camera-laptop-hd\jernih-20261229-020635 berisi Filter-FFmpeg.txt, photo-ab.png (8 FPS), call-ab.png (16 FPS), foto-final.png, Bandingkan.mp4. Natural memberi wajah lebih bersih tetapi terlalu lambat. Jangan gunakan hasil 8/16 FPS untuk mengklaim kualitas 30 FPS.
+- Chrome 30 detik dengan **V2 Natural** belum dijalankan karena sesi V2 pengguna masih aktif saat perbaikan dibuat. Frame Neutral-only sudah diperiksa visual dan tes unit lulus, tetapi gerakan di klien nyata belum diverifikasi.
+- Zoom, Windows Camera, dan Meet belum diuji dengan V2 Natural.
+- Efek cat air di video aplikasi nyata belum dikonfirmasi hilang oleh pengguna.
+- Paket zip lokal `Kamera-Jernih-HD-V2-AI.zip` masih berisi build AI lama; jangan dibagikan sebagai build V2 Natural tanpa dibangun ulang.
+- `comparison.png` berisi wajah pengguna dan sudah publik karena repo memang publik atas persetujuan pengguna. Jangan menambah foto/video pribadi lain.
 
 ## Urutan kerja berikutnya
 
-1. Cek git status, tray, profil dan registrasi. Lanjutkan dari **dim.mkv**. Buat tes integrasi pola sintetis bergerak melalui Frames.Start + KJHost dengan stdin tetap terbuka dan klien Windows nyata. Pastikan bukan hitam, urutan frame benar, reconnect, Stop dan kegagalan sumber. Tinjau timeout, hak pipa, allocator NV12, penanganan Start(nullptr), dan penghentian thread saat client lambat. Jangan mengubah akses global.
-2. Selesaikan kalibrasi mid dan gain. Hentikan hanya tray dari jalur instalasi V1 yang sudah diverifikasi dan hanya jika aktif. Simpan profil sebelumnya. Gunakan pemulihan di finally serta mekanisme pemulihan bila aplikasi mati mendadak. Setelah perubahan kontrol lakukan warm-up, verifikasi sebelum dan sesudah. Hindari camctl.exe versi lama yang dapat salah memilih kamera. Rancang profil V2 di atas kontrol camctl yang aman dengan TDD.
-3. Bangun pengendali manual dan paket yang dapat dijalankan. FFmpeg membaca MJPEG fisik dan mengeluarkan rawvideo NV12 melalui stdout tanpa duplikasi FPS. Baca tepat satu frame sebelum publish, kuras stderr secara asinkron, pantau error, hentikan semua proses milik sesi saat Stop. Hindari konflik V1. Jangan aktifkan atau rekam kamera di latar tanpa permintaan.
-4. Uji selama minimal 30 detik per sesi. Ukur timestamp dan frame unik di sumber dan klien, latensi, CPU, gerakan, noise, detail mata dan warna. Uji beberapa siklus Mulai/Stop, kamera sibuk, serta pemulihan V1. Uji preview aplikasi yang disetujui secara lokal. Lihat langsung gambar hasil, buat perbandingan dari timestamp yang sama, sertakan hasil klien virtual nyata dan sebutkan batas pengujian. Simpan semua di D: di luar Git. Perbarui DIARY.md dan cek staged files sebelum push.
+1. Minta pengguna klik **Stop** di panel `Kamera Jernih HD`. Pastikan `KameraJernihHD`, `KJHost`, `KJSession`, dan `ffmpeg` berhenti, tray V1 kembali, dan profil `MATCH balanced: yes`.
+2. Install installer baru elevated: `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe /install /nolaunch /log <file log>`. Verifikasi exit 0, hash file terpasang sama dengan `D:\Codex\Build\camera-laptop-hd\v2-x64\bin\`, shortcut, dan entri Uninstall.
+3. Jalankan Chrome 30 detik dengan V2 Natural:
+   `cd /d/Codex/Build/camera-laptop-hd/v2-x64/qa && ./venv/Scripts/python.exe pace.py 30 'D:\Codex\Outputs\camera-laptop-hd\v2\user-video-1151\chrome-natural'`
+   Harapkan `Aktif | V2 Natural`, ~16 fps, frame unik, Stop memulihkan Balanced dan tray V1. Simpan screenshot di D:.
+4. Perbarui `DIARY.md` bagian 18 dengan hasil install dan Chrome V2 Natural, lalu commit dan push `develop/v2-camera`.
+5. Minta pengguna menguji di aplikasi video (Zoom/Windows Camera/Meet) untuk memastikan efek cat air hilang. Uji aplikasi lain bila memungkinkan.
+6. Bila kualitas gerakan sudah disetujui pengguna, baru pertimbangkan merge/rilis V2. Jangan merge ke `main` atau membuat rilis V2 tanpa permintaan eksplisit.
 
 ## Perintah lokal PowerShell dari akar repo
 
@@ -59,9 +58,15 @@ git status -sb
 & $ctl status balanced | Select-String MATCH
 & $csc /nologo "/out:$b\Check.exe" checks\V2.cs v2\Frames.cs
 if ($LASTEXITCODE -eq 0) { & "$b\Check.exe" }
-# Hanya bila sumber native berubah
-& .\v2\native.ps1
-if ($LASTEXITCODE -eq 0) { & $csc /nologo /platform:x64 /target:winexe /win32manifest:src\app.manifest "/resource:$b\bin\KJSource.dll,KJSource.dll" "/out:$b\bin\KJRegister.exe" v2\Register.cs }
+# Build V2 lengkap, tes, dan installer single-file
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "v2/build.ps1"
+# Tes GPU eksperimental
+& "$b\AiChecks.exe" gpu
+py checks\model.py
 ```
 
-Build ulang KJRegister setiap DLL berubah karena DLL tertanam di dalamnya. Jalankan install dengan UAC hanya jika perlu. Argumen remove melepas komponen V2. Jangan ubah instalasi V1.
+Build native hanya perlu bila sumber native berubah: `.\v2\native.ps1` lalu build ulang `KJRegister.exe` karena DLL tertanam di dalamnya. Jangan ubah instalasi V1.
+
+## Arsip singkat handover 02.22 WITA
+
+Handover lama berhenti saat kalibrasi karena kuota. Saat itu tray V1 sempat mati dan kamera tertinggal di exposure -5, gain 13, sharpness 2; tray sudah dijalankan kembali dan status akhirnya `MATCH balanced: yes`. Komponen COM V2 sudah terpasang. Eksperimen awal memakai target fisik USB VID_0C45&PID_6366&MI_00, MJPEG 1280×720, dan filter FFmpeg awal; hasil 8/16 FPS saat itu tidak boleh dipakai untuk mengklaim 30 FPS. Semua keputusan yang masih berlaku sudah dipindahkan ke bagian di atas.
