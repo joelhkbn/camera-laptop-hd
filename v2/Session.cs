@@ -5,6 +5,7 @@ using System.Threading;
 
 internal sealed class Session {
     // Penghalusan spasial ringan tanpa perataan temporal agar gerakan tidak berbayang.
+    // Bulatkan kroma di sekitar 128 agar abu-abu tetap netral saat saturasi dinaikkan.
     internal const string Filter="format=yuv420p,removegrain=m0=4,boxblur=lr=0:lp=0:cr=3:cp=2,"+
         "lutyuv=y='16+219*pow(max(val-16,0)/219,0.42)',"+
         "eq=saturation=1.08:contrast=1.03,unsharp=5:5:0.5:5:5:0,format=nv12";
@@ -24,12 +25,14 @@ internal sealed class Session {
         var x=new byte[Frames.Size];
         long n=0;
         var neutral=new Neutral();
+        var motion=enhance ? null : new Detail();
         bool own=enhance && ai==null;
         if(own) ai=new Ai(true);
         try {
             while(Frames.Read(input,x)) {
                 neutral.Apply(x);
                 if(enhance) ai.Apply(x);
+                else motion.ApplyMotion(x);
                 if(!frames.Publish(x,frames.Now)) break;
                 n++;
             }
@@ -179,16 +182,18 @@ internal sealed class Detail {
             }
         }
     }
-    void Analyze(byte[] f){
+    void Measure(byte[] f){
         for(int y=0;y<H;y++) for(int x=0;x<W;x++){
             int sum=0,i=4*(y*Width+x);
             for(int row=0;row<4;row++,i+=Width)
                 sum+=f[i]+f[i+1]+f[i+2]+f[i+3];
             block[y*W+x]=sum;
         }
+    }
+    void Analyze(byte[] f){
+        Measure(f);
         Smooth(block,near,1);
         Smooth(near,far,2);
-        System.Threading.Tasks.Parallel.For(0,4,k=>Weights(k*H/4,(k+1)*H/4));
     }
     void Weights(int first,int end){
         for(int y=first;y<end;y++) for(int x=0;x<W;x++){
@@ -227,7 +232,7 @@ internal sealed class Detail {
             blend[i]=amount;
         }
     }
-    void Rows(byte[] f,int first,int end){
+    void Rows(byte[] f,int first,int end,int limit=12){
         for(int y=first;y<end;y++){
             int py=Clamp(2*y-3,0,(H-1)*8-1);
             int row=(py>>3)*W,dy=py&7,k=y*Width;
@@ -245,7 +250,7 @@ internal sealed class Detail {
                     int add=lastOffset*(8-dx)+nextOffset*dx;
                     int mix=lastBlend*(8-dx)+nextBlend*dx;
                     int correction=(2*add-mix*value+1024)>>11;
-                    f[k]=(byte)Clamp(value+Clamp(correction,-12,12),16,235);
+                    f[k]=(byte)Clamp(value+Clamp(correction,-limit,limit),16,235);
                 }
                 lastOffset=nextOffset;
                 lastBlend=nextBlend;
@@ -254,24 +259,130 @@ internal sealed class Detail {
     }
     internal void Apply(byte[] f){
         Analyze(f);
+        System.Threading.Tasks.Parallel.For(0,4,k=>Weights(k*H/4,(k+1)*H/4));
         System.Threading.Tasks.Parallel.For(0,4,k=>Rows(f,k*Height/4,(k+1)*Height/4));
+    }
+    // Riwayat hanya milik satu Sesi V2.
+    byte[] history,current;
+    sbyte[] remainder;
+    int[] previous;
+    // Simpan sisa pembulatan agar pergeseran kecil tidak tertahan
+    // oleh pembulatan nilai piksel pada setiap frame.
+    byte Mix(int k,int value,int weight){
+        int part=((history[k]-value)*32+remainder[k])*weight;
+        int delta=(part+512)>>10;
+        remainder[k]=(sbyte)(((part+16)>>5)-delta*32);
+        return (byte)(value+delta);
+    }
+    // Perubahan searah yang memanjang di sepanjang garis tipis bisa hilang
+    // dalam rata-rata blok, khususnya saat garis bergeser satu piksel.
+    bool Along(byte[] f,int k,int step,int sign){
+        return (history[k-step]-f[k-step])*sign>=6 &&
+               (history[k+step]-f[k+step])*sign>=6;
+    }
+    void ReduceColor(byte[] f,int y){
+        int row=(y/4)*W,uv=Width*Height+(y/2)*Width;
+        for(int x=0;x<Width;x+=2){
+            int k=uv+x;
+            int change=Math.Max(Math.Abs(history[k]-f[k]),Math.Abs(history[k+1]-f[k+1]));
+            int weight=Math.Min(blend[row+x/4],Clamp((10-change)*6,0,24));
+            int p=y*Width+x;
+            if(Math.Abs(current[p]-history[p])>12 || Math.Abs(current[p+Width+1]-history[p+Width+1])>12)
+                weight=0;
+            f[k]=Mix(k,f[k],weight);
+            f[k+1]=Mix(k+1,f[k+1],weight);
+        }
+    }
+    void ReduceNoise(byte[] f){
+        if(history==null){
+            history=new byte[Frames.Size];
+            remainder=new sbyte[Frames.Size];
+            current=new byte[Width*Height];
+            previous=new int[W*H];
+            return;
+        }
+        Measure(f);
+        Buffer.BlockCopy(f,0,current,0,current.Length);
+        for(int i=0;i<block.Length;i++) block[i]-=previous[i];
+        // Selisih bertanda pada dua skala memisahkan perubahan serempak dari grain.
+        Smooth(block,near,1);
+        Smooth(near,far,2);
+        for(int i=0;i<block.Length;i++){
+            int motion=Math.Max(Math.Abs(near[i]),2*Math.Abs(far[i]));
+            blend[i]=Clamp((162-motion)/3,0,26);
+        }
+        System.Threading.Tasks.Parallel.For(0,4,part=>{
+            for(int y=part*Height/4;y<(part+1)*Height/4;y++){
+                int row=(y/4)*W;
+                for(int x=0,k=y*Width;x<Width;x++,k++){
+                    if(f[k]<=16 || f[k]>=235 || history[k]<=16 || history[k]>=235){
+                        remainder[k]=0;
+                        continue;
+                    }
+                    int diff=history[k]-f[k];
+                    if(Math.Abs(diff)>=8){
+                        int sign=diff>0?1:-1;
+                        bool across=x>=6 && x<Width-6, down=y>=6 && y<Height-6;
+                        if((across && Along(current,k,6,sign)) ||
+                           (down && Along(current,k,6*Width,sign)) ||
+                           (across && down && (Along(current,k,6*(Width-1),sign) ||
+                                               Along(current,k,6*(Width+1),sign)))){
+                            remainder[k]=0;
+                            continue;
+                        }
+                    }
+                    // Garis rambut yang bergerak bisa lebih sempit daripada satu blok.
+                    int weight=Math.Min(blend[row+x/4],Math.Max(0,(24-Math.Abs(diff))*3));
+                    f[k]=Mix(k,f[k],weight);
+                }
+                if((y&1)==0) ReduceColor(f,y);
+            }
+        });
+    }
+    internal void ApplyMotion(byte[] f){
+        ReduceNoise(f);
+        Analyze(f);
+        Buffer.BlockCopy(f,0,history,0,history.Length);
+        Array.Copy(block,previous,block.Length);
     }
 }
 
 // NV12, one interleaved pair per 2x2 luma block.
 internal sealed class Neutral {
     const int Width=1280, Height=720, Chroma=Width*Height;
+    const int Stride=Width/2+1;
+    readonly int[] sums=new int[Stride*(Height/2+1)];
+    // Jumlah awalan di bidang V. Batasi sumbangan merah pekat dari objek tetangga.
+    void MeasureRed(byte[] frame){
+        for(int y=0;y<Height/2;y++){
+            int sum=0, row=(y+1)*Stride;
+            for(int x=0;x<Width/2;x++){
+                int i=y*Width+2*x;
+                int light=frame[(2*y)*Width+2*x];
+                if(light>40 && light<168) sum+=Limit(frame[Chroma+i+1]-129,-5,6);
+                sums[row+x+1]=sums[row+x+1-Stride]+sum;
+            }
+        }
+    }
+    int Warmth(int x,int y){
+        int left=Math.Max(0,x-10),right=Math.Min(Width/2,x+11);
+        int top=Math.Max(0,y-10),bottom=Math.Min(Height/2,y+11);
+        int sum=sums[bottom*Stride+right]-sums[bottom*Stride+left]
+               -sums[top*Stride+right]+sums[top*Stride+left];
+        int area=(right-left)*(bottom-top);
+        return Limit((sum*5+area/2)/area,0,20);
+    }
     double u,v;
     bool initialized;
     static int Limit(int x,int min,int max) { return x<min?min:x>max?max:x; }
-    // Kenaikan V dibuat landai pada 133..136 agar variasi kecil tidak membentuk bercak.
+    // Dekat abu-abu, perubahan satu tingkat hanya boleh menambah satu tingkat merah.
     static int RedBoost(int red) {
-        if(red<=133) return (red-130)*3;
-        if(red<=136) return red-124;
-        if(red<=144) return 12+(red-136)*3;
-        return (184-red)*9/10;
+        if(red<=136) return red-130;
+        if(red<=144) return 6+(red-136)*3;
+        return (184-red)*3/4;
     }
     internal void Apply(byte[] frame) {
+        MeasureRed(frame);
         int su=0,sv=0,n=0;
         for(int y=0;y<Height;y+=8) for(int x=0;x<Width;x+=8) {
             int light=frame[y*Width+x], i=Chroma+y/2*Width+x;
@@ -294,12 +405,13 @@ internal sealed class Neutral {
                 int weight=Limit(light-104,0,64);
                 int du=a*weight/64, dv=b*weight/64;
                 // Pemulihan warna dibatasi untuk sinyal merah lemah di tingkat terang menengah.
-                if(light>40 && light<168 && red>130 && red<184 && Math.Abs(blue-127)<16) {
+                if(light>40 && light<168 && red>=128 && red<184 && Math.Abs(blue-127)<16) {
                     int strength=Limit(Math.Min(light-40,168-light),0,32);
                     strength=Math.Min(strength,(16-Math.Abs(blue-127))*4);
-                    int shift=Math.Min(10,Math.Min((red-130)*3,184-red));
+                    int warm=Warmth(x/2,y/2)*Limit(148-red,0,12)*Limit(light-56,0,32)/(12*32);
+                    int shift=Math.Min(10,Math.Min(Math.Max(0,red-130)+(warm*2+1)/3,184-red));
                     du-=(shift*strength+16)/32;
-                    dv+=(RedBoost(red)*strength+16)/32;
+                    dv+=((Math.Max(0,RedBoost(red))+warm)*strength+16)/32;
                 }
                 frame[i]=(byte)Limit(blue+du,0,255);
                 frame[i+1]=(byte)Limit(red+dv,0,255);

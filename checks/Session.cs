@@ -125,7 +125,77 @@ class SessionChecks {
         if(!p.WaitForExit(5000) || p.ExitCode!=0) throw new Exception("chroma filter");
     }
  }
+ static void CheckColorMotion(){
+    var filter=new Detail();
+    const int uv=1280*720;
+    for(int n=0;n<10;n++){
+        var frame=new byte[Frames.Size];
+        for(int i=0;i<uv;i++) frame[i]=100;
+        for(int i=uv;i<frame.Length;i+=2){
+            frame[i]=(byte)(n==9?105:126);
+            frame[i+1]=(byte)(n==9?143:140+(n%2==0?3:-3));
+        }
+        filter.ApplyMotion(frame);
+        if(n>=5 && n<9 && Math.Abs(frame[uv+1]-140)>1)
+            throw new Exception("color flicker "+frame[uv+1]);
+        if(n==9 && (frame[uv]!=105 || frame[uv+1]!=143))
+            throw new Exception("color trail");
+    }
+ }
+ static void CheckMotion(){
+    const int w=1280,h=720,uv=w*h;
+    var sequence=new Detail();
+    var rnd=new Random(42);
+    long spatial=0,temporal=0;
+    for(int n=0;n<16;n++){
+        var f=new byte[Frames.Size];
+        for(int i=uv;i<f.Length;i++) f[i]=128;
+        // Grain berukuran 8x8 dan garis diam selebar empat piksel.
+        for(int y=0;y<h;y+=8) for(int x=0;x<w;x+=8){
+            int noise=rnd.Next(-8,9);
+            for(int j=0;j<8;j++) for(int k=0;k<8;k++)
+                f[(y+j)*w+x+k]=(byte)((x+k>=640 && x+k<644?60:100)+noise);
+        }
+        byte[] single=(byte[])f.Clone();
+        new Detail().ApplyMotion(single);
+        sequence.ApplyMotion(f);
+        if(n<8) continue;
+        for(int i=0;i<uv;i+=19){
+            if(i%w>=500) continue;
+            spatial+=(single[i]-100)*(single[i]-100);
+            temporal+=(f[i]-100)*(f[i]-100);
+        }
+        if(f[360*w+600]-f[360*w+642]<24) throw new Exception("lost still detail");
+    }
+    if(temporal*2>=spatial) throw new Exception("static grain "+temporal+" / "+spatial);
+    // Bandingkan dengan frame tanpa riwayat, termasuk area yang baru ditinggalkan.
+    // Mulai dari latar bersih agar sisa grain tidak dihitung sebagai jejak garis.
+    foreach(int slope in new[]{0,1}) foreach(int contrast in new[]{40,16,10}){
+      sequence=new Detail();
+      foreach(int x in new[]{640,641,642,646,672,721,625,628}){
+        var f=new byte[Frames.Size];
+        for(int i=0;i<uv;i++){
+            int dx=i%w-x-slope*(i/w-360);
+            f[i]=(byte)(dx>=0 && dx<4?100-contrast:100);
+        }
+        for(int i=uv;i<f.Length;i++) f[i]=128;
+        var single=(byte[])f.Clone();
+        new Detail().ApplyMotion(single);
+        sequence.ApplyMotion(f);
+        int strength=f[360*w+x-16]-f[360*w+x+2];
+        if(strength*4<contrast*3) throw new Exception("fine line "+strength+" / "+contrast+" slope "+slope);
+        for(int i=360*w+590;i<360*w+760;i++)
+            if(Math.Abs(f[i]-single[i])>2) throw new Exception("motion trail "+x+" at "+(i%w)+" contrast "+contrast);
+      }
+    }
+    var cut=new byte[Frames.Size];
+    for(int i=0;i<uv;i++) cut[i]=186;
+    sequence.ApplyMotion(cut);
+    for(int i=0;i<uv;i++) if(cut[i]!=186) throw new Exception("cut");
+ }
  static void Main(){
+    CheckColorMotion();
+    CheckMotion();
     CheckChroma();
     if(Session.Filter.Contains("atadenoise") || Session.Filter.Contains("gblur"))
         throw new Exception("temporal filter");
@@ -155,5 +225,6 @@ class SessionChecks {
     foreach(int code in new[]{0,5,6}) if(!Session.RequiresRestore(code)) throw new Exception("changed");
     Console.WriteLine("Session PASS");
  }
+
 }
 

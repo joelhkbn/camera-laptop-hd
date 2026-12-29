@@ -1,14 +1,23 @@
-# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 12.52 WITA
+# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 13.30 WITA
+
+## Lanjutan 13.30 WITA · kandidat Peredaman noise berbasis gerakan
+
+- Instalasi dan kamera tidak disentuh. Versi terpasang tetap commit **9c4e6de** (`natural-mint`), sudah terverifikasi Chrome 30 detik 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel V2 gelap aksen mint, empat tombol lama, profil HD tetap.
+- Kandidat 13.05 dengan **Kontras bayangan** ditolak setelah evaluasi offline: wajah menjadi bercak gelap/merah dan rambut terlalu kontras. Penyebabnya bukan filter spasial, melainkan tahap Kontras bayangan. Kode Kontras bayangan sudah dihapus dari working tree.
+- Kandidat baru di working tree: filter spasial baseline (`removegrain=m0=4,boxblur` kroma, gamma 0.42, saturasi 1.08, unsharp ringan) + Koreksi warna netral dengan Peredaman bintik warna dan penguatan merah berbasis area sekitar + **Peredaman noise berbasis gerakan** (`Detail.ApplyMotion`). Tidak ada Kontras bayangan.
+- Build kandidat: `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-motion`. Tes lulus: CheckV2 25, Session, UI, Neutral, AI fallback. `checks/Session.cs` sekarang menguji gerakan, warna, filter kroma, dan luma; tes Kontras bayangan dihapus karena fiturnya dibuang.
+- Uji offline pada rekaman lokal (`raw-balanced.mkv`, `raw-smooth.mkv`, 90 frame): `Playback.exe` memproses 42,7 fps (p95 23,2 ms) dan 38,7 fps (p95 26,2 ms), tidak ada frame >66 ms. Ini belum mengukur fps Chrome.
+- Metrik noise/detail: wall std 1,60→0,58 (balanced) dan 2,23→0,77 (smooth); cheek 3,14→1,19 dan 10,54→9,69; hair 3,99→1,48 dan 12,72→11,95. Angka hair turun karena grain berkurang; pemeriksaan visual menunjukkan rambut tetap terbaca dan tidak berbayang.
+- Bukti privat di `D:\Codex\Outputs\camera-laptop-hd\v2\motion-review\`: `compare-E.png`, `E-face70.png`, `motion-E.png`, `compare-E-smooth.png`, `motion-baseline.png`. Jangan masukkan gambar ke Git atau kirim ke pihak lain.
+- Kandidat **belum dipasang** dan belum diuji Chrome. Wajib tunjukkan perbandingan ke pengguna lebih dulu; kamera dan instalasi tetap tidak disentuh sampai disetujui.
 
 ## Status terverifikasi
 
-- Repo D:\ChatGPT\camera-laptop-hd, branch develop/v2-camera. Lihat git log -1 untuk HEAD. V1 publik tetap v1.0.0. V2 belum digabung ke main atau dirilis.
-- Lanjutan dari handover DeepSeek 795f9a9. Chrome 30 detik dengan filter spasial awal lolos 480/480 hash unik di track. Bintik jingga kemudian diperbaiki dengan Peredaman bintik warna khusus komponen warna. Detail pengujian di DIARY.md bagian 19–20.
-- Pengguna memilih V2 Natural 15–16 fps, Panel V2 gelap dengan aksen mint, empat tombol lama dan pemasangan V2. Tanpa perataan temporal gambar, V2 Detail dan AI AMD tetap eksperimental.
-- Build dan installer aktif di D:\Codex\Build\camera-laptop-hd\v2-x64\natural-mint\bin. Installer juga tersedia di D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe. Folder bin di induk v2-x64 masih build lama. Jangan jalankan pace.py untuk memeriksa instalasi baru karena membuka bin lama dan membuat sesi sendiri.
-- Instalasi V2 terverifikasi. Awalan SHA-256 installer ebae9e27e3e7, KJSession 1cabe18658fc, KameraJernihHD ac8968f5af45. Instalasi V1 tidak diubah. Tray V1 sebelumnya elevated menghalangi Mulai. Tray sudah dijalankan ulang dengan hak biasa.
-- Mulai dan Stop panel terpasang lolos tanpa elevasi. Chrome offline 30 detik, 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel Berhenti, profil MATCH balanced yes dan tray V1 aktif. Periksa kembali saat meneruskan.
-- Bukti privat hanya di D:\Codex\Outputs\camera-laptop-hd\v2\natural-verify-1246\mint. comparison.png adalah crop frame sama sebelum dan sesudah. chrome-track.png dan panel.jpg diambil langsung. Backup installer lama di folder induk dengan nama backup-1232.exe.
+- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**. Lihat `git log -1` untuk HEAD. V1 publik tetap `v1.0.0`; V2 belum digabung ke `main` atau dirilis.
+- Build dan installer aktif di `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-mint\bin`. Installer juga tersedia di `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`. Folder `bin` di induk `v2-x64` masih build lama. Jangan jalankan `pace.py` untuk memeriksa instalasi baru karena membuka bin lama dan membuat sesi sendiri.
+- Instalasi V2 terverifikasi. Awalan SHA-256 installer `ebae9e27e3e7`, KJSession `1cabe18658fc`, KameraJernihHD `ac8968f5af45`. Instalasi V1 tidak diubah. Tray V1 sebelumnya elevated menghalangi Mulai; tray sudah dijalankan ulang dengan hak biasa.
+- Mulai dan Stop panel terpasang lolos tanpa elevasi. Chrome offline 30 detik, 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel Berhenti, profil `MATCH balanced: yes`, dan tray V1 aktif. Periksa kembali saat meneruskan.
+- Bukti privat hanya di `D:\Codex\Outputs\camera-laptop-hd\v2\natural-verify-1246\mint`. `comparison.png` adalah crop frame sama sebelum dan sesudah. `chrome-track.png` dan `panel.jpg` diambil langsung. Backup installer lama di folder induk dengan nama `backup-1232.exe`.
 
 ## Keputusan dan batasan yang masih berlaku
 
@@ -21,22 +30,24 @@
 
 ## Belum terbukti / risiko
 
-- Zoom, Windows Camera, dan Meet belum diuji dengan filter baru.
+- Kandidat Peredaman noise berbasis gerakan belum dipasang dan belum diuji di Chrome atau aplikasi video. Uji offline menunjukkan noise turun dan gerakan tidak berbayang, tetapi belum ada verifikasi klien nyata.
+- Zoom, Windows Camera, dan Meet belum diuji dengan kandidat ini.
+- Peredaman noise berbasis gerakan dapat membuat tekstur halus (rambut, mata) sedikit lebih lembut pada gerakan cepat; perlu penilaian pengguna.
 - Efek cat air/ghosting di video aplikasi nyata belum dikonfirmasi hilang oleh pengguna.
-- Filter baru lebih lembut dan sedikit lebih gelap dari filter lama; perlu penilaian pengguna apakah kecerahan dan ketajaman sudah pas.
 - Paket zip lokal `Kamera-Jernih-HD-V2-AI.zip` masih berisi build AI lama; jangan dibagikan sebagai build V2 Natural tanpa dibangun ulang.
 - `comparison.png` berisi wajah pengguna dan sudah publik karena repo memang publik atas persetujuan pengguna. Jangan menambah foto/video pribadi lain.
 
 ## Urutan kerja berikutnya
 
-1. Tinjau gerakan dan kecerahan wajah dengan pengguna. Foto tunggal atau angka fps tidak membuktikan ghosting hilang. Noise terang-gelap dan sebagian bercak warna masih terlihat pada cahaya latar kuat.
-2. Prioritaskan preview lokal klien berikutnya setelah memastikan Kamera Jernih HD dipilih. Jangan menjalankan dua sesi bersamaan. Untuk menguji Chrome ulang, klik Mulai di Panel V2 lalu dari direktori QA jalankan .\venv\Scripts\python.exe track.py 30 <folder-baru-di-D>. Tutup klien, klik Stop, periksa tray dan Balanced.
-3. Gunakan rekaman lokal yang sama untuk mengecek regresi luma, warna dan gerakan sebelum memasang perubahan baru. Jangan merge atau rilis tanpa permintaan eksplisit.
+1. Tunjukkan perbandingan kandidat (`compare-E.png`, `E-face70.png`, `motion-E.png`, `compare-E-smooth.png`) ke pengguna. Minta penilaian wajah, rambut, dan gerakan.
+2. Bila disetujui, buat installer dari build `natural-motion`, pasang elevated `/install /nolaunch`, verifikasi hash, lalu uji Chrome 30 detik dengan panel terpasang. Jangan memakai `pace.py` dari bin lama.
+3. Bila belum disetujui, tuning Peredaman noise berbasis gerakan secara offline; jangan pasang kandidat.
+4. Setelah lolos Chrome, minta pengguna menguji di Zoom/Windows Camera/Meet. Jangan merge atau rilis V2 tanpa permintaan eksplisit.
 
 ## Perintah lokal PowerShell dari akar repo
 
 ```powershell
-$b='D:\Codex\Build\camera-laptop-hd\v2-x64\natural-mint'
+$b='D:\Codex\Build\camera-laptop-hd\v2-x64\natural-motion'
 $ctl='D:\Codex\Build\camera-laptop-hd\adaptive-x64\src\camctl.exe'
 $csc="$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 git status -sb
@@ -51,3 +62,7 @@ py checks\model.py
 ```
 
 Build native hanya perlu bila sumber native berubah: `.\v2\native.ps1` lalu build ulang `KJRegister.exe` karena DLL tertanam di dalamnya. Jangan ubah instalasi V1.
+
+## Riwayat kandidat 13.05 WITA
+
+Kandidat dengan Kontras bayangan dibangun di `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-shadow` dan bukti privatnya di `D:\Codex\Outputs\camera-laptop-hd\v2\natural-shadow-20261229`. Kandidat itu tidak dipasang dan tidak dipakai lagi karena bercak gelap/merah di wajah. Sumber kandidat spasial sebelumnya ada di `D:\Codex\Build\camera-laptop-hd\v2-x64\motion-review\spatial.cs`.
