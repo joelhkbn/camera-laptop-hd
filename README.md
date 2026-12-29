@@ -9,21 +9,17 @@ Ada dua bagian:
 
 V1 dan V2 bisa dipasang berdampingan. V2 tidak menghapus V1.
 
-## Download V2.0.0 (Windows 10/11 64-bit)
+## Status V2
 
-Semua file ada di [Releases v2.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v2.0.0):
+**V2 belum dirilis.** Release V2.0.0 sudah ditarik karena masih muncul bercak merah pada gambar. Perbaikan sedang dikerjakan dan akan dirilis ulang setelah lolos uji.
 
-- `KameraJernihHD-Setup.exe` — installer V2 (self-elevate UAC).
-- `Kamera-Jernih-HD-V2.0.0.zip` — paket installer + README + lisensi.
-- `SHA256SUMS-V2` — checksum SHA-256 untuk installer dan paket zip.
+Untuk sekarang, pakai **V1** di [Releases v1.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0). Source V2 tetap ada di folder `v2/` untuk pengembangan.
 
-Versi V1 tetap ada di [Releases v1.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0).
-
-Syarat V2: Windows 10/11 64-bit, .NET Framework 4.8, dan FFmpeg dari WinGet (`%LOCALAPPDATA%\Microsoft\WinGet\Links\ffmpeg.exe`). Kamera target: **USB Camera** (`USB\VID_0C45&PID_6366&MI_00`).
+Syarat V2 jika dijalankan dari source: Windows 10/11 64-bit, .NET Framework 4.8, dan FFmpeg dari WinGet (`%LOCALAPPDATA%\Microsoft\WinGet\Links\ffmpeg.exe`). Kamera target: **USB Camera** (`USB\VID_0C45&PID_6366&MI_00`).
 
 ## Sebelum → Sesudah
 
-| Yang dirasakan | Dulu | Sekarang di V2.0.0 |
+| Yang dirasakan | Dulu | Sekarang di V2 |
 |---|---|---|
 | Tampilan wajah | Gelap, pucat, atau abu-abu | Warna lebih hangat dan kulit lebih hidup, mendekati profil Max Clean |
 | Gerakan | Berbayang dan seperti cat air saat kepala/rambut bergerak | Tidak berbayang; noise dikurangi hanya di area yang diam |
@@ -38,7 +34,7 @@ Syarat V2: Windows 10/11 64-bit, .NET Framework 4.8, dan FFmpeg dari WinGet (`%L
 1. **V1** memperbaiki kamera dengan mengatur kontrol UVC lewat tray. Hasilnya lumayan, tapi pengguna masih harus memilih profil dan kualitasnya belum konsisten.
 2. **V2 awal** menambahkan kamera virtual dan filter AI. Di satu frame hasilnya bagus, tapi begitu ada gerakan, wajah dan rambut berubah seperti cat air.
 3. **V2 Natural** membuang perataan temporal yang bikin bayangan. Gerakan jadi lebih natural, tapi warna masih pucat dan gambar terasa berkabut.
-4. **V2 AO3** menambahkan kehangatan warna, kontras, dan detail rambut yang lebih pas. Pengguna memberi nilai **74/100**; tes Chrome 30 detik mendapat **479/479 frame unik** dengan sekitar **16 fps**.
+4. **V2 AO3** menambahkan kehangatan warna, kontras, dan detail rambut yang lebih pas. Pengguna memberi nilai **74/100**; tes Chrome 30 detik mendapat **479/479 frame unik** dengan sekitar **16 fps**. Setelah dipakai lebih lama, muncul bercak merah pada area terang/netral. Release V2.0.0 ditarik dan perbaikan dilanjutkan.
 
 ## Apa itu Kamera Jernih HD?
 
@@ -51,7 +47,7 @@ Kamera Jernih HD adalah **kamera virtual**. Aplikasi video call tetap membaca ka
 
 Semua diproses lokal di memori. Tidak ada gambar yang disimpan atau dikirim ke internet. Tidak memakai OBS dan tidak memakai iVCam.
 
-## Cara pakai
+## Cara pakai (setelah V2 dirilis ulang)
 
 1. Jalankan `KameraJernihHD-Setup.exe` dan setujui UAC. Installer menyalin komponen ke `C:\Program Files\KameraJernihHD\` dan membuat shortcut **Kamera Jernih HD** di Start Menu.
 2. Buka **Kamera Jernih HD** dari Start Menu. Jika komponen belum terpasang, klik **Pasang komponen** dan setujui UAC.
@@ -63,7 +59,7 @@ Jika kamera sibuk, tutup aplikasi kamera lain lalu coba lagi. Gunakan satu aplik
 
 ## Hasil tes
 
-- Chrome 30 detik: **479/479** hash frame unik di track, **473/473** di preview, sekitar **16 fps**. Stop mengembalikan profil `Balanced` dan tray V1.
+- Chrome 30 detik (build sebelum perbaikan bercak merah): **479/479** hash frame unik di track, **473/473** di preview, sekitar **16 fps**. Stop mengembalikan profil `Balanced` dan tray V1.
 - Uji offline pada rekaman lokal: sekitar **39 fps** (p95 25–26 ms), tidak ada frame di atas 66 ms.
 - Tes V2: `CheckV2` 25 pemeriksaan, `Session`, `UI`, `Neutral`, dan fallback AI lulus.
 - Tes V1: 305 pemeriksaan lulus.
@@ -101,13 +97,10 @@ V1 installer dan paketnya ada di [Releases v1.0.0](https://github.com/joelhkbn/c
 
 ## File dan source
 
-- `dist/KameraJernihHD-Setup.exe` — installer V2.
-- `dist/Kamera-Jernih-HD-V2.0.0.zip` — paket installer V2 + README + lisensi.
-- `dist/SHA256SUMS-V2` — checksum V2.
 - `dist/KameraJernih-Setup.exe`, `dist/KameraJernih-1.0.0.zip`, `dist/SHA256SUMS` — file V1.
 - `comparison.png` — perbandingan visual V1 (default, tweak OBS, HP, Natural, Max Clean, Clean).
 - `src/` — source V1 (tray, camctl, installer).
-- `v2/` — source dan panduan V2.
+- `v2/` — source dan panduan V2 (belum dirilis ulang).
 - `checks/` — pemeriksaan otomatis.
 - `DIARY.md` — catatan lengkap perjalanan debugging.
 - `V2-HANDOFF.md` — status terbaru V2 untuk serah terima.

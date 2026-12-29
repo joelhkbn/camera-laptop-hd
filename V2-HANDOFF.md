@@ -1,6 +1,12 @@
-# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 15.25 WITA
+# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 15.35 WITA
 
-## Rilis v2.0.0 · 29 Desember 2026, 15.25 WITA
+## Status terbaru · rilis v2.0.0 DITARIK
+
+- Pengguna melaporkan bercak merah pada build AO3 dan meminta release V2 dibatalkan. Release GitHub `v2.0.0`, aset, dan tag `v2.0.0` (remote/lokal) sudah dihapus; release tersisa hanya `v1.0.0`. `README.md` sekarang menyatakan V2 belum dirilis dan tidak memuat link download V2.
+- Diagnosis offline awal: bercak merah tampak di dinding netral, lemari, rambut, wajah, dan baju. Penyebab paling mungkin adalah `vibrance=1.0` + `colortemperature=6000` + kontras 1.35 yang memperkuat noise kroma, ditambah `RedBoost` di Koreksi warna netral yang ikut menaikkan merah pada piksel netral yang sedikit condong merah. Variasi R0–R10 ada di `D:\Codex\Outputs\camera-laptop-hd\v2\red-review`.
+- Instalasi AO3 masih ada di laptop dan belum diperbaiki; V1 tetap terpasang dan tray V1 berjalan. Jangan rilis ulang sebelum bercak merah hilang dan lolos uji.
+
+## Rilis v2.0.0 (ditarik) · 29 Desember 2026, 15.25 WITA
 
 - Pengguna meminta push release V2 dan README baru dengan progress sebelum→sesudah dalam bahasa awam. `README.md` ditulis ulang; `dist/KameraJernihHD-Setup.exe` (803.840 byte), `dist/Kamera-Jernih-HD-V2.0.0.zip`, dan `dist/SHA256SUMS-V2` disiapkan.
 - `main` digabung fast-forward ke `develop/v2-camera`; tag `v2.0.0` dibuat; release GitHub: `https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v2.0.0`. V1 tetap di release `v1.0.0`. Terverifikasi: `main` `1ccf398`, tag `v2.0.0` `8dfbc08`, aset `KameraJernihHD-Setup.exe` (803.840 byte), `Kamera-Jernih-HD-V2.0.0.zip` (391.565 byte), `SHA256SUMS-V2` (187 byte) sudah uploaded; README publik sudah memuat V2.0.0.
@@ -9,7 +15,7 @@
 
 ## Status terpasang 15.15 WITA · AO3
 
-- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD **7679c9c** (`Record AO3 install and Chrome verification`). V1 publik tetap `v1.0.0`; V2 belum digabung ke `main` atau dirilis.
+- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**. V1 publik tetap `v1.0.0`; V2 pernah digabung ke `main` lalu rilisnya ditarik. Lihat Status terbaru di atas.
 
 - Pengguna menilai AO3 74/100 ("udah bagus"). AO3 dipasang elevated `/install /nolaunch` pukul 15.13 WITA (exit 0): installer `KameraJernihHD-Setup.exe` 803.840 byte, salinan di `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`, backup installer sebelumnya `backup-1249.exe`. Hash terpasang cocok dengan build `natural-motion`: `KJSession.exe` 6610b1e7b8c7, `KameraJernihHD.exe` d821fe288b7f, `KJHost.exe` 997c0344908c, `KJSource.dll` 0cc3b791ee51. `KJRegister install` exit 0, shortcut Start Menu, entri Uninstall.
 - Chrome 30 detik dengan KJSession terpasang (`C:\Program Files\KameraJernihHD\KJSession.exe`): `Aktif | V2 Natural`; track 479/479 hash unik; preview 473/473 unik; sekitar 16 fps; Stop mencetak `Berhenti`. Tray V1 kembali aktif (PID 63020) dan profil `MATCH balanced: yes`. Screenshot: `D:\Codex\Outputs\camera-laptop-hd\v2\ao3-verify-1513\chrome-track.png`.
