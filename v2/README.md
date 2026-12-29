@@ -1,5 +1,9 @@
 # Kamera Jernih HD · V2 untuk Windows 11 x64
 
+## Installer single-file
+
+Jalankan `KameraJernihHD-Setup.exe` (self-elevate UAC). Installer menyalin komponen ke `C:\Program Files\KameraJernihHD\`, mendaftarkan komponen V2, membuat shortcut Start Menu, entri Uninstall, lalu membuka panel. Mode silent: `/install /nolaunch`; uninstall: `/uninstall`.
+
 1. Buka KameraJernihHD.exe. Jika komponen belum terpasang, klik Pasang komponen dan setujui UAC. Pemasangan cukup sekali untuk versi DLL yang sama.
 2. Tutup preview kamera lain. Klik Mulai dan tunggu Aktif. Pilih Kamera Jernih HD (Windows Virtual Camera) di aplikasi video. Jika belum muncul, buka kembali daftar kamera atau aplikasi tujuan.
 3. Tutup preview di aplikasi tujuan sebelum klik Stop. Tunggu Berhenti. Kamera virtual hanya tersedia selama Sesi V2. Pengendali sesi mencoba mengembalikan profil manual dan tray V1. Jika pemulihan gagal, tutup aplikasi kamera lalu pilih profil di V1.
@@ -15,7 +19,7 @@ Kamera HP hanya digunakan sebagai sumber Gambar pembanding saat pengujian. Aplik
 
 ## Build dari akar repo
 
-Jalankan .\v2\build.ps1 -Native dengan MSVC x64 dan Windows SDK 10.0.26100.0. Build berikutnya tanpa -Native menggunakan DLL dan host yang sudah ada. Jalankan lagi dengan -Native setelah mengubah kode native. Build menjalankan tes kontrol, frame, koreksi warna, sesi, panel, dan fallback AI tanpa menyalakan kamera. Tes sesi memakai ffmpeg.exe dari PATH untuk memeriksa kecerahan dan bintik gelap pada pola sintetis. Sumber pihak ketiga dan lisensi MIT dirujuk di native.ps1 dan LICENSE-*.txt.
+Jalankan .\v2\build.ps1 -Native dengan MSVC x64 dan Windows SDK 10.0.26100.0. Build berikutnya tanpa -Native menggunakan DLL dan host yang sudah ada. Jalankan lagi dengan -Native setelah mengubah kode native. Build menjalankan tes kontrol, frame, koreksi warna, sesi, panel, dan fallback AI tanpa menyalakan kamera, lalu menghasilkan `bin\KameraJernihHD-Setup.exe` (single installer). Tes sesi memakai ffmpeg.exe dari PATH untuk memeriksa kecerahan dan bintik gelap pada pola sintetis. Sumber pihak ketiga dan lisensi MIT dirujuk di native.ps1 dan LICENSE-*.txt.
 
 Untuk menguji jalur GPU di mesin dengan AMD OpenCL:
 

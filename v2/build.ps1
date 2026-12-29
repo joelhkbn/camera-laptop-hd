@@ -28,4 +28,17 @@ try {
     Compile-HD 'bin\KJSession' Session $session $model
     Compile-HD 'bin\KameraJernihHD' PanelHD @('v2\PanelHD.cs') @('/target:winexe')
     Compile-HD 'bin\KJRegister' Register @('v2\Register.cs') @('/target:winexe','/win32manifest:src\app.manifest',"/resource:$bin\KJSource.dll,KJSource.dll")
+    $setup=@(
+        '/target:winexe',
+        '/win32manifest:src\app.manifest',
+        "/resource:$bin\KameraJernihHD.exe,KameraJernihHD.exe",
+        "/resource:$bin\KJSession.exe,KJSession.exe",
+        "/resource:$bin\KJControl.exe,KJControl.exe",
+        "/resource:$bin\KJRegister.exe,KJRegister.exe",
+        "/resource:$bin\KJHost.exe,KJHost.exe",
+        '/resource:v2\README.md,README.md',
+        '/resource:v2\LICENSE-VCamSample.txt,LICENSE-VCamSample.txt',
+        '/resource:v2\LICENSE-WIL.txt,LICENSE-WIL.txt'
+    )
+    Compile-HD 'bin\KameraJernihHD-Setup' KameraJernihHDSetup.Program @('v2\SetupHD.cs') $setup
 } finally { Pop-Location }
