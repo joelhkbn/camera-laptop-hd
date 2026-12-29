@@ -4,10 +4,12 @@
 
 Jalankan `KameraJernihHD-Setup.exe` (self-elevate UAC). Installer menyalin komponen ke `C:\Program Files\KameraJernihHD\`, mendaftarkan komponen V2, membuat shortcut Start Menu, entri Uninstall, lalu membuka panel. Mode silent: `/install /nolaunch`; uninstall: `/uninstall`.
 
-1. Buka KameraJernihHD.exe. Jika komponen belum terpasang, klik Pasang komponen dan setujui UAC. Pemasangan cukup sekali untuk versi DLL yang sama.
+1. Buka KameraJernihHD.exe seperti biasa. Jika komponen belum terpasang, klik Pasang komponen dan setujui UAC. Pemasangan cukup sekali untuk versi DLL yang sama. Jika akses ditolak karena tray V1 berjalan sebagai administrator, keluar dari tray lalu buka lagi dengan hak biasa.
 2. Tutup preview kamera lain. Klik Mulai dan tunggu Aktif. Pilih Kamera Jernih HD (Windows Virtual Camera) di aplikasi video. Jika belum muncul, buka kembali daftar kamera atau aplikasi tujuan.
 3. Tutup preview di aplikasi tujuan sebelum klik Stop. Tunggu Berhenti. Kamera virtual hanya tersedia selama Sesi V2. Pengendali sesi mencoba mengembalikan profil manual dan tray V1. Jika pemulihan gagal, tutup aplikasi kamera lalu pilih profil di V1.
 4. Untuk melepas komponen V2, hentikan sesi, tutup semua klien lalu klik Lepas komponen dan setujui UAC. V1 tetap terpasang.
+
+Panel V2 menampilkan status dan laju frame terukur. Tanda `--` berarti belum ada pengukuran aktif. Peredaman bintik warna pada V2 Natural hanya menghaluskan komponen warna di dalam setiap frame sebelum Pemulihan warna. Tekstur terang-gelap tetap diproses seperti sebelumnya.
 
 Diperlukan kamera target tunggal, profil awal yang dikenal V1, FFmpeg dari WinGet pada %LOCALAPPDATA%\Microsoft\WinGet\Links\ffmpeg.exe dan .NET Framework 4.8. Gunakan satu klien pada satu waktu. Bila kamera sibuk, tutup klien lain. Profil HD memakai setelan Balanced (exposure -4, target 15 fps) agar wajah tetap terlihat di adegan redup/backlight; kamera virtual tetap 1280×720. Angka fps panel mengukur aliran setelah filter dan dapat berfluktuasi saat pemanasan. Jumlah frame terkirim menghitung pengiriman ke sumber Media Foundation.
 

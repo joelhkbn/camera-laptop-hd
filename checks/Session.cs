@@ -99,7 +99,34 @@ class SessionChecks {
             throw new Exception("dark speckle "+low);
     }
  }
+ static void CheckChroma(){
+    // Dua frame dengan batas warna yang berbalik. Pola bintik hanya di sisi kiri.
+    const int width=128,height=72,uv=width*height;
+    string args="-nostdin -loglevel error -f lavfi -i \"nullsrc=s=128x72,format=yuv420p,"+
+        "geq=lum='80+50*gte(X,32)':cb=128:cr='if(lt(X,32),128+8*sin(X*1.57)+30*N,175-40*N)'\" "+
+        "-vf \""+Session.Filter+"\" -frames:v 2 -threads:v 1 -f rawvideo pipe:1";
+    using(var p=Process.Start(new ProcessStartInfo("ffmpeg.exe",args){
+        CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true
+    })){
+        var reader=new BinaryReader(p.StandardOutput.BaseStream);
+        for(int n=0;n<2;n++){
+            var frame=reader.ReadBytes(uv*3/2);
+            if(frame.Length!=uv*3/2) throw new Exception("chroma frame missing");
+            int low=255,high=0;
+            for(int x=8;x<48;x+=2){
+                int red=frame[uv+16*width+x+1];
+                low=Math.Min(low,red); high=Math.Max(high,red);
+            }
+            if(high-low>4) throw new Exception("chroma speckles "+(high-low));
+            if(frame[33]-frame[30]<25) throw new Exception("luma edge");
+            int expected=n==0?179:136;
+            if(Math.Abs(frame[uv+16*width+75]-expected)>3) throw new Exception("color bleed");
+        }
+        if(!p.WaitForExit(5000) || p.ExitCode!=0) throw new Exception("chroma filter");
+    }
+ }
  static void Main(){
+    CheckChroma();
     if(Session.Filter.Contains("atadenoise") || Session.Filter.Contains("gblur"))
         throw new Exception("temporal filter");
     CheckDetail();

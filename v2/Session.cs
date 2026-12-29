@@ -5,7 +5,7 @@ using System.Threading;
 
 internal sealed class Session {
     // Penghalusan spasial ringan tanpa perataan temporal agar gerakan tidak berbayang.
-    internal const string Filter="format=yuv420p,removegrain=m0=4,"+
+    internal const string Filter="format=yuv420p,removegrain=m0=4,boxblur=lr=0:lp=0:cr=3:cp=2,"+
         "lutyuv=y='16+219*pow(max(val-16,0)/219,0.42)',"+
         "eq=saturation=1.08:contrast=1.03,unsharp=5:5:0.5:5:5:0,format=nv12";
     static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
