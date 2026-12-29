@@ -1,23 +1,28 @@
-# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 12.20 WITA
+# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 12.42 WITA
 
-Dokumen ini adalah status terkini untuk melanjutkan pekerjaan. Riwayat lengkap ada di [DIARY.md](DIARY.md) bagian 16–18 dan panduan pemakaian di [v2/README.md](v2/README.md). Arsip handover lama 02.22 WITA sudah digantikan; jangan memakai angka atau status dari arsip itu.
+Dokumen ini adalah status terkini untuk melanjutkan pekerjaan. Riwayat lengkap ada di [DIARY.md](DIARY.md) bagian 16–19 dan panduan pemakaian di [v2/README.md](v2/README.md). Arsip handover lama 02.22 WITA sudah digantikan; jangan memakai angka atau status dari arsip itu.
 
 ## Ringkasan status
 
-- Repo lokal: `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD **fd4575c** (`Default V2 to Neutral-only V2 Natural to remove watercolor motion artifacts`), sudah di-push ke `origin/develop/v2-camera`. `main` ada di `c39c53e`. **V2 belum di-merge dan belum dirilis.**
+- Repo lokal: `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD **setelah commit filter spasial** (lihat `git log -1`), sudah di-push ke `origin/develop/v2-camera`. `main` ada di `c39c53e`. **V2 belum di-merge dan belum dirilis.**
 - V1 publik: `https://github.com/joelhkbn/camera-laptop-hd`, rilis `v1.0.0` di `https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0` berisi `KameraJernih-Setup.exe`, `KameraJernih-1.0.0.zip`, dan `SHA256SUMS`.
-- Perubahan terakhir: default Sesi V2 sekarang **V2 Natural** (Koreksi warna netral saja, tanpa Ketajaman adaptif atau AI). Panel menampilkan `Aktif | V2 Natural`. `V2 Detail` dan `AI AMD` tetap ada di kode dan tes sebagai jalur eksperimental, tetapi tidak dipakai default karena menimbulkan efek cat air saat objek bergerak.
-- Build V2 Natural ada di `D:\Codex\Build\camera-laptop-hd\v2-x64\bin\`. Installer single-file `KameraJernihHD-Setup.exe` (796.672 byte, 12.18 WITA) sudah dibangun ulang dan disalin ke `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`.
-- **Installer baru belum dipasang.** `C:\Program Files\KameraJernihHD\` masih berisi build 12.03 WITA (Balanced HD + AI/Detail). Hash `KJSession.exe` dan `KameraJernihHD.exe` terpasang berbeda dari build; `KJHost.exe` dan `KJSource.dll` sama.
-- Saat handover dibuat, sesi V2 pengguna masih aktif dari build terpasang: `KameraJernihHD.exe`, `KJHost.exe`, `KJSession.exe`, dan `ffmpeg.exe` berjalan. Karena sesi V2 aktif, tray V1 sedang mati; profil kamera terverifikasi `MATCH balanced: yes`. **Jangan kill paksa.** Minta pengguna klik **Stop** di panel lebih dulu.
+- Pengguna mengirim video 12.22 WITA dari build V2 Natural sebelumnya (hash `KJSession.exe` 9f9245ab92fc). Video masih menunjukkan ghosting berat saat bergerak, wajah merah/posterisasi, dan latar terbakar. Penyebabnya bukan hanya Detail/AI: `Session.Filter` memakai `atadenoise` dan `hqdn3d` temporal, `gblur` ganda, `lutyuv` agresif, dan boost chroma 1.65/1.85.
+- Perbaikan terakhir: `Session.Filter` diganti menjadi filter spasial ringan tanpa perataan temporal:
+  `format=yuv420p,removegrain=m0=4,lutyuv=y='16+219*pow(max(val-16,0)/219,0.42)',eq=saturation=1.08:contrast=1.03,unsharp=5:5:0.5:5:5:0,format=nv12`.
+  Default tetap **V2 Natural**; panel menampilkan `Aktif | V2 Natural`. `V2 Detail` dan `AI AMD` tetap eksperimental.
+- Installer single-file `KameraJernihHD-Setup.exe` (796.160 byte, 12.32 WITA) ada di `D:\Codex\Build\camera-laptop-hd\v2-x64\bin\` dan sudah disalin ke `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`.
+- **Build 12.32 sudah terpasang** elevated `/install /nolaunch` (exit 0) pada 12.33 WITA. Hash terpasang cocok dengan build: `KJSession.exe` 0d810a3ed5ae, `KameraJernihHD.exe` a05949e21fba, `KJHost.exe` 55a89f9d813e, `KJSource.dll` 6b2e97080922. `KJRegister install` exit 0, shortcut Start Menu, entri Uninstall.
+- Saat handover: tidak ada sesi V2 aktif; `KameraJernihHD` panel mati karena installer. Tray V1 berjalan dan profil kamera `MATCH balanced: yes`.
+- Chrome 30 detik dengan filter baru **belum berhasil**: percobaan elevated gagal `Gagal | Kamera sibuk. Tutup aplikasi kamera lain lalu coba lagi.` karena kamera sedang dipakai. Belum ada verifikasi gerakan di klien nyata dengan filter baru.
 
 ## Yang sudah terbukti
 
 - Tes V1: 305 pemeriksaan lulus.
 - Tes V2: `CheckV2` 25 lulus; `Session`, `UI`, `Neutral`, dan `AiChecks` fallback lulus; `AiChecks.exe gpu` lulus di AMD Radeon gfx1035 (10,49 ms/frame). `py checks/model.py` lulus.
+- `checks/Session.cs` sekarang memeriksa YAVG filter baru 155–164 dan menolak `atadenoise`/`gblur` di `Session.Filter`.
 - Chrome lokal 30 detik dengan build Balanced + AI/Detail (sebelum V2 Natural): track 481/481 frame unik, preview 478/478 unik, status ~16 fps, Stop memulihkan Balanced dan tray V1. Screenshot: `D:\Codex\Outputs\camera-laptop-hd\v2\user-video-1151\chrome-balanced\chrome-track.png`.
-- Pemeriksaan frame rekaman pengguna: frame setelah filter FFmpeg + Koreksi warna netral terlihat natural; setelah `Detail` dan `AI AMD`, area wajah/kulit menjadi blotchy/painterly dan terbaca sebagai cat air saat bergerak. Karena itu default dipindah ke V2 Natural.
-- Installer 12.03 WITA pernah di-install elevated `/install /nolaunch` (exit 0): file ke `C:\Program Files\KameraJernihHD\`, `KJRegister install` exit 0, shortcut Start Menu, entri Uninstall. Hash file terpasang cocok dengan build saat itu.
+- Uji offline filter baru pada `raw-balanced.mkv`, `raw-smooth.mkv`, `raw-hd.mkv`, dan simulasi adegan terang: ghosting hilang, wajah terlihat, latar tidak terbakar. Kontak sheet ada di `D:\Codex\Outputs\camera-laptop-hd\v2\user-video-1222\` (`cand-K7-*.png`, `bright-K7.png`), di luar Git.
+- Installer 12.03 dan 12.22 WITA pernah di-install elevated `/install /nolaunch` (exit 0). Build 12.32 terpasang dan hash-nya cocok.
 - V1.1 `camctl.exe` ada di `D:\Codex\Build\camera-laptop-hd\adaptive-x64\src\camctl.exe`; gunakan ini, bukan `src\camctl.exe` lama.
 
 ## Keputusan dan batasan yang masih berlaku
@@ -31,22 +36,22 @@ Dokumen ini adalah status terkini untuk melanjutkan pekerjaan. Riwayat lengkap a
 
 ## Belum terbukti / risiko
 
-- Chrome 30 detik dengan **V2 Natural** belum dijalankan karena sesi V2 pengguna masih aktif saat perbaikan dibuat. Frame Neutral-only sudah diperiksa visual dan tes unit lulus, tetapi gerakan di klien nyata belum diverifikasi.
-- Zoom, Windows Camera, dan Meet belum diuji dengan V2 Natural.
-- Efek cat air di video aplikasi nyata belum dikonfirmasi hilang oleh pengguna.
+- Chrome 30 detik dengan filter spasial baru belum dijalankan karena kamera sibuk. Uji offline menunjukkan ghosting hilang, tetapi gerakan di klien nyata belum diverifikasi.
+- Zoom, Windows Camera, dan Meet belum diuji dengan filter baru.
+- Efek cat air/ghosting di video aplikasi nyata belum dikonfirmasi hilang oleh pengguna.
+- Filter baru lebih lembut dan sedikit lebih gelap dari filter lama; perlu penilaian pengguna apakah kecerahan dan ketajaman sudah pas.
 - Paket zip lokal `Kamera-Jernih-HD-V2-AI.zip` masih berisi build AI lama; jangan dibagikan sebagai build V2 Natural tanpa dibangun ulang.
 - `comparison.png` berisi wajah pengguna dan sudah publik karena repo memang publik atas persetujuan pengguna. Jangan menambah foto/video pribadi lain.
 
 ## Urutan kerja berikutnya
 
-1. Minta pengguna klik **Stop** di panel `Kamera Jernih HD`. Pastikan `KameraJernihHD`, `KJHost`, `KJSession`, dan `ffmpeg` berhenti, tray V1 kembali, dan profil `MATCH balanced: yes`.
-2. Install installer baru elevated: `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe /install /nolaunch /log <file log>`. Verifikasi exit 0, hash file terpasang sama dengan `D:\Codex\Build\camera-laptop-hd\v2-x64\bin\`, shortcut, dan entri Uninstall.
-3. Jalankan Chrome 30 detik dengan V2 Natural:
-   `cd /d/Codex/Build/camera-laptop-hd/v2-x64/qa && ./venv/Scripts/python.exe pace.py 30 'D:\Codex\Outputs\camera-laptop-hd\v2\user-video-1151\chrome-natural'`
-   Harapkan `Aktif | V2 Natural`, ~16 fps, frame unik, Stop memulihkan Balanced dan tray V1. Simpan screenshot di D:.
-4. Perbarui `DIARY.md` bagian 18 dengan hasil install dan Chrome V2 Natural, lalu commit dan push `develop/v2-camera`.
-5. Minta pengguna menguji di aplikasi video (Zoom/Windows Camera/Meet) untuk memastikan efek cat air hilang. Uji aplikasi lain bila memungkinkan.
-6. Bila kualitas gerakan sudah disetujui pengguna, baru pertimbangkan merge/rilis V2. Jangan merge ke `main` atau membuat rilis V2 tanpa permintaan eksplisit.
+1. Pastikan kamera bebas: tutup aplikasi kamera lain, atau hentikan tray V1 lewat panel/alat yang terverifikasi. Jangan kill paksa proses V2 yang sedang aktif.
+2. Buka `KameraJernihHD.exe` dari Start Menu, klik **Mulai**, lalu jalankan Chrome 30 detik:
+   `cd /d/Codex/Build/camera-laptop-hd/v2-x64/qa && ./venv/Scripts/python.exe pace.py 30 'D:\Codex\Outputs\camera-laptop-hd\v2\user-video-1222\chrome-natural2'`
+   Jika `KJSession` butuh elevasi untuk menghentikan tray V1, jalankan `pace.py` elevated. Harapkan `Aktif | V2 Natural`, ~16 fps, frame unik, Stop memulihkan Balanced dan tray V1. Simpan screenshot di D:.
+3. Perbarui `DIARY.md` bagian 19 dengan hasil Chrome, lalu commit dan push `develop/v2-camera`.
+4. Minta pengguna menguji di aplikasi video (Zoom/Windows Camera/Meet) untuk memastikan ghosting/efek cat air hilang. Uji aplikasi lain bila memungkinkan.
+5. Bila kualitas gerakan sudah disetujui pengguna, baru pertimbangkan merge/rilis V2. Jangan merge ke `main` atau membuat rilis V2 tanpa permintaan eksplisit.
 
 ## Perintah lokal PowerShell dari akar repo
 

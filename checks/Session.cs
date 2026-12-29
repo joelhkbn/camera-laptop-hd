@@ -91,7 +91,7 @@ class SessionChecks {
         double y;
         if(p.ExitCode!=0 || line==null ||
            !Double.TryParse(line.Split('=')[1],NumberStyles.Float,CultureInfo.InvariantCulture,out y) ||
-           !(y>=181 && y<=190))
+           !(y>=155 && y<=164))
             throw new Exception("light gray output "+line);
         var low=Array.Find(lines,s=>s.StartsWith("lavfi.signalstats.YMIN="));
         int min;
@@ -100,6 +100,8 @@ class SessionChecks {
     }
  }
  static void Main(){
+    if(Session.Filter.Contains("atadenoise") || Session.Filter.Contains("gblur"))
+        throw new Exception("temporal filter");
     CheckDetail();
     CheckLuma();
     var f=new Frames();

@@ -4,12 +4,10 @@ using System.IO;
 using System.Threading;
 
 internal sealed class Session {
-    // Pertahankan gradasi dengan 10 bit selama penghalusan dan pemetaan luma.
-    internal const string Filter="format=yuv420p,atadenoise=0a=0.066:0b=0.14:s=7,"+
-        "removegrain=m0=4,gblur=sigma=0.90:planes=1,hqdn3d=5:10:9:16,format=yuv420p10le,"+
-        "gblur=sigma=1.00:planes=1,gblur=sigma=5.5:planes=6,"+
-        "lutyuv=y='64+868*(1-exp(-max(val-136,0)/156))':u='496+(val-512)*1.65':v='520+(val-512)*1.85',"+
-        "format=yuv420p,format=nv12";
+    // Penghalusan spasial ringan tanpa perataan temporal agar gerakan tidak berbayang.
+    internal const string Filter="format=yuv420p,removegrain=m0=4,"+
+        "lutyuv=y='16+219*pow(max(val-16,0)/219,0.42)',"+
+        "eq=saturation=1.08:contrast=1.03,unsharp=5:5:0.5:5:5:0,format=nv12";
     static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Tray=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),@"KameraJernih\KameraJernih.exe");
     readonly Frames frames=new Frames();

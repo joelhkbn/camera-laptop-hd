@@ -19,7 +19,7 @@
 - **Pemulihan warna** adalah bagian dari Koreksi warna netral yang memperkuat warna merah yang lemah dan mengurangi semburat ungu pada tingkat terang menengah. Warna pekat, hitam dan sorotan terang tidak diperkuat.
 - **Gambar pembanding** adalah cuplikan kamera lain dalam pencahayaan yang sama untuk menilai warna saat pengujian lokal. Gambar ini tidak diperlukan saat menjalankan Sesi V2.
 - **Ketajaman adaptif** adalah pengolahan luma yang mempertegas batas objek dan meredam bintik pada area rata sesuai kontras di sekitarnya. Tahap ini mempertahankan warna hasil Koreksi warna netral dan tidak menambah frame.
-- **V2 Natural** adalah jalur default Sesi V2 dengan Koreksi warna netral saja, tanpa Ketajaman adaptif atau AI, agar gerakan video tetap natural.
+- **V2 Natural** adalah jalur default Sesi V2 dengan filter spasial ringan tanpa perataan temporal dan Koreksi warna netral, tanpa Ketajaman adaptif atau AI, agar gerakan video tetap natural.
 - **V2 Detail** adalah jalur eksperimental dengan Koreksi warna netral dan Ketajaman adaptif di CPU. Tidak dipakai default karena dapat menimbulkan artefak watercolor saat objek bergerak.
 - **AI AMD** adalah jalur eksperimental yang menjalankan model terlatih lewat OpenCL pada GPU AMD di atas V2 Detail. Jika jalur ini tidak tersedia atau terlalu lambat, jalur ini kembali ke V2 Detail. Tidak dipakai default.
 - **Peredaman noise AI** mengestimasi luma bersih dari sampel di sekitar piksel menggunakan model yang dilatih dengan pola sintetis.
