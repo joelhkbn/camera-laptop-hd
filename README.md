@@ -1,108 +1,124 @@
-# Kamera Jernih — perbaikan kamera laptop (USB Camera VID_0C45&PID_6366)
+# Kamera Jernih — kamera laptop jadi lebih enak dipakai video call
 
-Paket ini memperbaiki kualitas kamera bawaan laptop **USB Camera** (`USB\VID_0C45&PID_6366&MI_00`) di level kontrol UVC + auto-apply, tanpa OBS dan tanpa driver kernel baru. Kamera ini memakai driver UVC bawaan Windows (`usbvideo.sys`), jadi yang diubah adalah setelan kontrol UVC kamera (brightness, contrast, gamma, saturation, gain, exposure, white balance, sharpness) dan cara setelan itu dipertahankan.
+Kamera bawaan laptop sering kelihatan gelap, pucat, atau kalau dipakai video call berubah aneh: wajah seperti abu-abu, gerakan seperti cat air. **Kamera Jernih** memperbaiki itu tanpa OBS dan tanpa driver kernel baru.
 
-## V1.1 Adaptive (branch pengembangan)
+Ada dua bagian:
 
-Biner dan tautan rilis v1.0.0 masih versi lama. Bangun versi ini dengan `src\build-all.cmd` dari salinan kerja terpisah. Hasilnya ada di `src` dan `dist`. Windows memerlukan .NET Framework 4.8. Tidak perlu FFmpeg untuk menjalankan Otomatis.
+- **Kamera Jernih V1** — mengatur setelan kamera lewat aplikasi tray (Natural, Balanced, Smooth, Clean, Max Clean).
+- **Kamera Jernih HD V2** — kamera virtual bernama **Kamera Jernih HD** yang sudah membawa filter warna, kontras, dan peredam noise. Tinggal klik **Mulai**, pilih kamera di aplikasi video call, lalu klik **Stop**.
 
-**Instalasi baru** memakai Otomatis dengan status belum diukur. Pembaruan tanpa pilihan baru mempertahankan profil lama. Klik kanan ikon tray lalu pilih **Profil kamera → Otomatis** atau **Ukur ulang**. Lampu kamera bisa menyala. Tutup dulu aplikasi lain yang menggunakan webcam. Tidak ada foto atau video yang disimpan.
+V1 dan V2 bisa dipasang berdampingan. V2 tidak menghapus V1.
 
-- Otomatis membaca satu frame setelah sekitar satu detik. Kecerahan di bawah 125 memilih Balanced (target 15 fps), selebihnya Smooth (target 30 fps). Ini ambang awal dari gambar dengan pengaturan saat ini. Perubahan profil, komposisi gambar dan pencahayaan bisa memengaruhi hasil.
-- Saat login, Otomatis menampilkan pilihan terakhir tanpa membuka kamera. Jika driver mereset kontrol, klik **Ukur ulang**. Timer 10 detik hanya berlaku untuk profil manual.
-- Perintah mandiri `camctl auto` mengukur dan menerapkan satu kali. Contoh sukses `OK balanced Y=84`. Kode keluar 0 berarti sukses, 1 kamera target tidak unik atau tidak ditemukan, 2 penerapan gagal, 3 kamera sibuk atau pengukuran gagal. CLI tidak menyimpan pilihan tray. Keluar dari tray manual sebelum menguji CLI agar timer tidak mengganti hasilnya.
-- Kamera target ditentukan melalui jalur USB yang unik. Deteksi sibuk memakai indikasi Windows dan akses stream. Indikasi penggunaan webcam lain juga bisa memblokir operasi. Kegagalan setelah kontrol mulai ditulis bisa meninggalkan sebagian pengaturan berubah.
-- Lihat [istilah proyek](ubiquitous_language.md) dan [uji lokal](checks/README.md).
+## Download V2.0.0 (Windows 10/11 64-bit)
 
-## Download (Windows 10/11 x64)
+Semua file ada di [Releases v2.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v2.0.0):
 
-Installer Windows ada di [Releases v1.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0):
+- `KameraJernihHD-Setup.exe` — installer V2 (self-elevate UAC).
+- `Kamera-Jernih-HD-V2.0.0.zip` — paket installer + README + lisensi.
+- `SHA256SUMS-V2` — checksum SHA-256 untuk installer dan paket zip.
 
-- `KameraJernih-Setup.exe` — installer (self-elevate UAC, GUI Install/Uninstall; support `/install <profil>` dan `/uninstall`).
-- `KameraJernih-1.0.0.zip` — paket installer + README + DIARY + comparison.
-- `SHA256SUMS` — checksum file.
+Versi V1 tetap ada di [Releases v1.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0).
 
-Source code ada di folder `src/`.
+Syarat V2: Windows 10/11 64-bit, .NET Framework 4.8, dan FFmpeg dari WinGet (`%LOCALAPPDATA%\Microsoft\WinGet\Links\ffmpeg.exe`). Kamera target: **USB Camera** (`USB\VID_0C45&PID_6366&MI_00`).
 
-## Kenapa kameranya jelek?
+## Sebelum → Sesudah
 
-- Default pabrik: `Gain 0`, `Exposure -6` (sekitar 1/64 s), `Brightness 0`, `Gamma 100`. Di ruangan redup hasilnya hampir hitam.
-- Tweak OBS (brightness 47, gamma 298, gain 20, contrast 52) menaikkan gambar dengan cara menguatkan noise sensor; hasilnya terang tapi washed-out dan berisik.
-- Kamera ini hanya 720p (1280x720 MJPEG 30 fps) dengan sensor kecil. Kamera HP punya sensor jauh lebih besar dan computational photography, jadi di cahaya redup kamera ini tidak akan 100% menyamai HP. Dengan setelan yang benar + cahaya ruangan yang cukup, hasilnya jauh lebih bersih dan natural.
+| Yang dirasakan | Dulu | Sekarang di V2.0.0 |
+|---|---|---|
+| Tampilan wajah | Gelap, pucat, atau abu-abu | Warna lebih hangat dan kulit lebih hidup, mendekati profil Max Clean |
+| Gerakan | Berbayang dan seperti cat air saat kepala/rambut bergerak | Tidak berbayang; noise dikurangi hanya di area yang diam |
+| Rambut dan mata | Terlihat lembut dan hilang detail | Detail rambut lebih terbaca, tanpa sharpen berlebihan |
+| Kabut | Gambar terasa berkabut/washed-out | Kontras dinaikkan ringan supaya gambar lebih jelas |
+| Cara pakai | Pilih profil manual di tray V1 | Buka panel, klik **Mulai**, pilih **Kamera Jernih HD**, klik **Stop** |
+| Frame rate | Target 30 fps, kualitas sering dikorbankan | 15–16 fps dengan kualitas gambar yang lebih diutamakan |
+| Instalasi | Beberapa file terpisah | Satu installer `KameraJernihHD-Setup.exe` |
 
-## Yang dilakukan installer
+### Cerita singkat perjalanannya
 
-1. Menulis `CacheUVCControl = 1` di registry hardware kamera (`HKLM\SYSTEM\CurrentControlSet\Enum\USB\VID_0C45&PID_6366&MI_00\<instance>\Device Parameters`). Ini fitur driver UVC Windows supaya nilai kontrol UVC (brightness, contrast, gain, gamma, hue, saturation, sharpness, white balance) bertahan setelah reboot.
-2. Untuk profil manual, menerapkan profil UVC pilihan lewat DirectShow (`IAMVideoProcAmp` + `IAMCameraControl`), lalu melakukan warm-up stream supaya setelan langsung aktif untuk aplikasi berikutnya.
-3. Memasang tray app **Kamera Jernih** yang otomatis menerapkan profil manual saat login dan mengecek tiap 10 detik (kalau ada aplikasi yang mereset kontrol kamera, setelan dikembalikan).
-4. Membuat shortcut Startup, shortcut Start Menu, dan entri Uninstall di Windows.
+1. **V1** memperbaiki kamera dengan mengatur kontrol UVC lewat tray. Hasilnya lumayan, tapi pengguna masih harus memilih profil dan kualitasnya belum konsisten.
+2. **V2 awal** menambahkan kamera virtual dan filter AI. Di satu frame hasilnya bagus, tapi begitu ada gerakan, wajah dan rambut berubah seperti cat air.
+3. **V2 Natural** membuang perataan temporal yang bikin bayangan. Gerakan jadi lebih natural, tapi warna masih pucat dan gambar terasa berkabut.
+4. **V2 AO3** menambahkan kehangatan warna, kontras, dan detail rambut yang lebih pas. Pengguna memberi nilai **74/100**; tes Chrome 30 detik mendapat **479/479 frame unik** dengan sekitar **16 fps**.
 
-Tidak ada driver kernel yang dipasang. Kamera tetap memakai driver UVC Microsoft; installer hanya mengatur kontrol UVC dan registry device.
+## Apa itu Kamera Jernih HD?
 
-## Profil kamera
+Kamera Jernih HD adalah **kamera virtual**. Aplikasi video call tetap membaca kamera biasa, tapi yang mereka lihat adalah gambar yang sudah dirapikan oleh Kamera Jernih:
 
-Klik kanan ikon **Kamera Jernih** di system tray → **Profil kamera**.
+- Warna dihangatkan dan dikoreksi supaya kulit tidak pucat.
+- Kontras dinaikkan ringan supaya tidak berkabut.
+- Noise di area diam dikurangi tanpa membuat gerakan berbayang.
+- Detail rambut dan wajah dipertahankan.
+
+Semua diproses lokal di memori. Tidak ada gambar yang disimpan atau dikirim ke internet. Tidak memakai OBS dan tidak memakai iVCam.
+
+## Cara pakai
+
+1. Jalankan `KameraJernihHD-Setup.exe` dan setujui UAC. Installer menyalin komponen ke `C:\Program Files\KameraJernihHD\` dan membuat shortcut **Kamera Jernih HD** di Start Menu.
+2. Buka **Kamera Jernih HD** dari Start Menu. Jika komponen belum terpasang, klik **Pasang komponen** dan setujui UAC.
+3. Tutup aplikasi kamera lain, lalu klik **Mulai** di panel. Tunggu status **Aktif**.
+4. Di Zoom/Meet/Chrome/Windows Camera, pilih kamera **Kamera Jernih HD (Windows Virtual Camera)**.
+5. Setelah selesai, tutup preview di aplikasi tujuan lalu klik **Stop**. Kamera fisik dan profil V1 akan dikembalikan.
+
+Jika kamera sibuk, tutup aplikasi kamera lain lalu coba lagi. Gunakan satu aplikasi kamera pada satu waktu.
+
+## Hasil tes
+
+- Chrome 30 detik: **479/479** hash frame unik di track, **473/473** di preview, sekitar **16 fps**. Stop mengembalikan profil `Balanced` dan tray V1.
+- Uji offline pada rekaman lokal: sekitar **39 fps** (p95 25–26 ms), tidak ada frame di atas 66 ms.
+- Tes V2: `CheckV2` 25 pemeriksaan, `Session`, `UI`, `Neutral`, dan fallback AI lulus.
+- Tes V1: 305 pemeriksaan lulus.
+- **Belum diuji:** Zoom, Windows Camera, dan Meet belum diverifikasi di sesi ini. Yang sudah diuji adalah Chrome. Kompatibilitas semua aplikasi belum dijamin.
+
+### Batasan yang perlu diketahui
+
+- Kamera ini tetap 720p (1280×720) dengan sensor kecil. Di ruangan sangat redup, noise masih bisa terlihat.
+- V2 memilih **15–16 fps** supaya kualitas gambar lebih bagus. Ini bukan kamera 30 fps.
+- Warna dan kecerahan bisa sedikit berbeda tergantung lampu ruangan.
+- Untuk hasil terbaik: nyalakan lampu ruangan atau hadapkan wajah ke sumber cahaya.
+
+## V1 tetap ada
+
+V1 adalah aplikasi tray **Kamera Jernih** yang mengatur kontrol UVC kamera. Profil V1:
 
 | Profil | FPS | Exposure | Gain | Brightness | Contrast | Gamma | Catatan |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **Natural** | 7.5 | -3 | 0 | 48 | 40 | 120 | Warna paling natural, gerakan cukup untuk streaming/talking head |
+| **Natural** | 7.5 | -3 | 0 | 48 | 40 | 120 | Warna paling natural, gerakan cukup |
 | **Balanced** | 15 | -4 | 20 | 32 | 40 | 150 | Lebih halus, sedikit lebih pucat |
-| **Smooth** | 30 | -5 | 40 | 32 | 44 | 180 | Paling halus, warna paling pucat (butuh cahaya) |
-| **Clean** | 3.6 | -2 | 0 | 16 | 36 | 110 | Lebih terang & bersih, gerakan tersendat |
-| **Max Clean** | 1.6 | -1 | 0 | 0 | 32 | 100 | Paling terang & bersih, hampir still |
+| **Smooth** | 30 | -5 | 40 | 32 | 44 | 180 | Paling halus, butuh cahaya |
+| **Clean** | 3.6 | -2 | 0 | 16 | 36 | 110 | Lebih terang dan bersih, gerakan tersendat |
+| **Max Clean** | 1.6 | -1 | 0 | 0 | 32 | 100 | Paling terang dan bersih, hampir still |
 | **Default pabrik** | 30 | -6 | 0 | 0 | 32 | 100 | Setelan pabrik kamera (gelap) |
 
 Semua profil memakai `Saturation 128`, `Hue 0`, `Sharpness 3`, `Backlight 1`, `WhiteBalance Auto`.
 
-Tradeoff utamanya adalah **fps vs noise**: semakin panjang exposure (angka exposure makin mendekati -1), semakin terang dan bersih, tapi fps turun. Di ruangan yang lebih terang, profil **Balanced** atau **Smooth** bisa terlihat lebih baik; di ruangan redup, **Natural** atau **Clean** lebih cocok.
+V1 installer dan paketnya ada di [Releases v1.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0). V1 tetap bisa dipakai kalau butuh 30 fps atau ingin memilih profil manual.
 
-## Cara pakai
+## Uninstall V2
 
-- Setelah install, tray app jalan otomatis. Ikon kamera kecil muncul di system tray.
-- Klik kanan ikon → pilih profil. Perubahan langsung diterapkan.
-- Klik dua kali ikon → terapkan ulang profil manual aktif.
-- **Reset ke default kamera** → kembalikan kamera ke setelan pabrik (tray app akan memakai profil `default`).
-- **Buka README** → buka file ini.
-- **Keluar** → tray app berhenti; setelan kamera tetap seperti terakhir.
+1. Hentikan Sesi V2 (klik **Stop**), tutup semua aplikasi kamera.
+2. Buka **Settings → Apps → Installed apps → Kamera Jernih HD → Uninstall**, atau jalankan `KameraJernihHD-Setup.exe /uninstall` dari `C:\Program Files\KameraJernihHD\`.
+3. V1 tetap terpasang. Untuk melepas V1, gunakan uninstaller V1.
 
-Untuk hasil terbaik: nyalakan lampu ruangan atau hadapkan wajah ke sumber cahaya. Kamera ini sangat kekurangan cahaya di ruangan redup.
+## File dan source
 
-## Uninstall
-
-- Lewat **Settings → Apps → Installed apps → Kamera Jernih → Uninstall**, atau
-- Jalankan `KameraJernih-Setup.exe /uninstall` dari `C:\Program Files\KameraJernih\`, atau
-- Buka installer lalu klik **Uninstall**.
-
-Uninstall akan menghentikan tray app, menghapus shortcut, menghapus `CacheUVCControl`, dan mengembalikan kontrol kamera ke default pabrik.
-
-## Hasil verifikasi v1.0.0 (28–29 Des 2026)
-
-- Installer silent (`/install natural`) berhasil: file ke `C:\Program Files\KameraJernih\`, `CacheUVCControl=1`, profil `natural` aktif (`MATCH natural: yes`), Startup shortcut, Start Menu shortcuts, entri Uninstall, tray app jalan.
-- Tray auto-ensure: setelah kamera di-reset ke default, dalam ≤13 detik tray app mengembalikan profil `natural`.
-- Uninstall lewat copy temp (`/uninstall-run`) berhasil menghapus `C:\Program Files\KameraJernih\`, Startup shortcut, Start Menu folder, entri Uninstall; install ulang setelahnya berhasil.
-- Capture final: `natural` YAVG 101.9 / SAT 5.23 (7.5 fps); `maxclean` YAVG 128.0 / SAT 7.01 (1.6 fps). Lihat `comparison.png` untuk perbandingan default vs tweak OBS vs HP vs profil kita.
-- Persistensi `CacheUVCControl` setelah reboot penuh belum diuji; tray app + Startup shortcut tetap apply ulang saat login.
-
-## File
-
-- `dist/KameraJernih-Setup.exe` — installer final (self-elevate UAC, GUI Install/Uninstall; support `/install <profil>` dan `/uninstall`).
-- `dist/KameraJernih-1.0.0.zip` — paket installer + README + DIARY + comparison.
-- `dist/SHA256SUMS` — checksum SHA-256 untuk installer dan paket zip.
-- `comparison.png` — perbandingan visual.
-- `src/camctl.cs` — tool kontrol UVC (apply/ensure/reset/status/watch/warm-up).
-- `src/KameraJernih.cs` — tray app auto-apply.
-- `src/Setup.cs` — source installer.
-- `src/build-all.cmd` — build ulang semuanya dengan csc .NET Framework 4.8.
-- `DIARY.md` — catatan lengkap perjalanan debugging, temuan, dan ide untuk model berikutnya.
-- `ARTICLE.md` — artikel cerita debugging untuk grup Laptop Workplus (versi Markdown).
-- `ARTICLE-FB.txt` — versi siap copy-paste ke postingan Facebook.
-- `tests/` — hasil capture/eksperimen.
-- `recon/` — hasil recon: probe Sonix XU, repo referensi, log, skrip elevated.
+- `dist/KameraJernihHD-Setup.exe` — installer V2.
+- `dist/Kamera-Jernih-HD-V2.0.0.zip` — paket installer V2 + README + lisensi.
+- `dist/SHA256SUMS-V2` — checksum V2.
+- `dist/KameraJernih-Setup.exe`, `dist/KameraJernih-1.0.0.zip`, `dist/SHA256SUMS` — file V1.
+- `comparison.png` — perbandingan visual V1 (default, tweak OBS, HP, Natural, Max Clean, Clean).
+- `src/` — source V1 (tray, camctl, installer).
+- `v2/` — source dan panduan V2.
+- `checks/` — pemeriksaan otomatis.
+- `DIARY.md` — catatan lengkap perjalanan debugging.
+- `V2-HANDOFF.md` — status terbaru V2 untuk serah terima.
+- `ARTICLE.md`, `ARTICLE-FB.txt` — artikel cerita debugging untuk grup Laptop Workplus.
+- `ubiquitous_language.md` — istilah-istilah proyek.
 
 ## Detail teknis singkat
 
-- Device: `USB\VID_0C45&PID_6366&MI_00` (Sonix/Microdia), driver `usbvideo.sys` (Microsoft UVC), max format MJPEG 1280x720@30, YUY2 640x480@30 / 1280x720@10.
-- Kontrol VideoProcAmp: Brightness -64..64 (default 0), Contrast 0..64 (32), Hue -40..40 (0), Saturation 0..128 (50), Sharpness 0..6 (3), Gamma 72..500 (100), WhiteBalance 2800..6500 (auto/manual), Backlight 0..2 (1), Gain 0..100 (0).
-- Kontrol CameraControl: Exposure -13..-1 (default -6), mapping kasar: -13..-5 = 30 fps, -4 = 15 fps, -3 = 7.5 fps, -2 = 3.6 fps, -1 = 1.6 fps.
-- Quirk penting: setelah kontrol diubah lewat DirectShow saat kamera tidak streaming, stream pertama masih memakai nilai lama; stream kedua baru memakai nilai baru. `camctl apply` mengatasinya dengan warm-up graph (start/stop stream sekali). Perubahan saat kamera sedang streaming langsung berlaku.
-- `CacheUVCControl=1` sudah diset dan nilai VideoProcAmp bertahan setelah `pnputil /restart-device`; persistensi setelah reboot penuh belum diuji di sesi ini (lihat DIARY.md).
+- Kamera: `USB\VID_0C45&PID_6366&MI_00` (Sonix/Microdia), driver UVC Microsoft `usbvideo.sys`, MJPEG 1280×720@30.
+- V1 mengubah kontrol VideoProcAmp/CameraControl lewat DirectShow dan menyimpan `CacheUVCControl = 1` di registry perangkat supaya setelan bertahan.
+- V2 memakai komponen Media Foundation untuk kamera virtual, FFmpeg untuk filter gambar, dan panel Windows Forms.
+- Filter V2 Natural: penghalusan spasial ringan, koreksi warna netral, peredam noise berbasis gerakan, penyesuaian warna hangat, kontras, dan sharpening ringan.
+- V2 tidak memasang driver kernel; komponen virtual camera didaftarkan lewat `KJRegister.exe` dan bisa dilepas lewat uninstaller.
+- Profil HD V2 memakai setelan kamera **Balanced** (exposure -4, target 15 fps).
