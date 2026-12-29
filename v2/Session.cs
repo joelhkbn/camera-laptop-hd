@@ -8,7 +8,8 @@ internal sealed class Session {
     // Bulatkan kroma di sekitar 128 agar abu-abu tetap netral saat saturasi dinaikkan.
     internal const string Filter="format=yuv420p,removegrain=m0=4,boxblur=lr=0:lp=0:cr=3:cp=2,"+
         "lutyuv=y='16+219*pow(max(val-16,0)/219,0.42)',"+
-        "eq=saturation=1.08:contrast=1.03,unsharp=5:5:0.5:5:5:0,format=nv12";
+        "eq=saturation=1.08:contrast=1.03,vibrance=intensity=1.0,colortemperature=temperature=6000,"+
+        "eq=contrast=1.35,unsharp=5:5:0.5:5:5:0,format=nv12";
     static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Tray=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),@"KameraJernih\KameraJernih.exe");
     readonly Frames frames=new Frames();
