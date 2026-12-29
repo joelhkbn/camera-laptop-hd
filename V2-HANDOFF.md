@@ -3,7 +3,7 @@
 ## Rilis v2.0.0 · 29 Desember 2026, 15.25 WITA
 
 - Pengguna meminta push release V2 dan README baru dengan progress sebelum→sesudah dalam bahasa awam. `README.md` ditulis ulang; `dist/KameraJernihHD-Setup.exe` (803.840 byte), `dist/Kamera-Jernih-HD-V2.0.0.zip`, dan `dist/SHA256SUMS-V2` disiapkan.
-- `main` digabung fast-forward ke `develop/v2-camera`; tag `v2.0.0` dibuat; release GitHub: `https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v2.0.0`. V1 tetap di release `v1.0.0`.
+- `main` digabung fast-forward ke `develop/v2-camera`; tag `v2.0.0` dibuat; release GitHub: `https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v2.0.0`. V1 tetap di release `v1.0.0`. Terverifikasi: `main` `1ccf398`, tag `v2.0.0` `8dfbc08`, aset `KameraJernihHD-Setup.exe` (803.840 byte), `Kamera-Jernih-HD-V2.0.0.zip` (391.565 byte), `SHA256SUMS-V2` (187 byte) sudah uploaded; README publik sudah memuat V2.0.0.
 - Tes sebelum rilis: V1 305 pemeriksaan lulus; V2 CheckV2 25, Session, UI, Neutral, AI fallback lulus; Chrome AO3 479/479 frame unik, 473/473 preview, ~16 fps; V1 tray dan `MATCH balanced: yes` setelah Stop.
 - Catatan rilis: Zoom, Windows Camera, dan Meet belum diuji; README menyebut batasan ini. V2 belum diuji di semua aplikasi.
 
