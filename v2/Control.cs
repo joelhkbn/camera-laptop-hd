@@ -1,7 +1,7 @@
 using System;
 namespace CamCtl {
     public static partial class Program {
-        internal static readonly Profile HD=new Profile("hd","HD", -5,13,32,40,162,128,0,2,1,true,4600);
+        internal static readonly Profile HD=new Profile("hd","HD", -4,20,32,40,150,128,0,3,1,true,4600);
         internal static bool CanStart(bool busy,string profile,string path) {
             return !busy && !String.IsNullOrEmpty(profile) && GetProfile(profile)!=null &&
                 Frames.Target(new[]{path})!=null;

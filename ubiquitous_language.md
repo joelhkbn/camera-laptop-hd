@@ -13,7 +13,7 @@
 - **Sesi V2** dimulai lewat Mulai. Hanya satu sesi boleh menguasai kamera target. Stop menutup kamera virtual, melepaskan kamera fisik dan mengembalikan profil manual serta tray V1 jika sebelumnya aktif.
 - **Frame terbaru** adalah gambar lengkap yang baru diterima dari kamera. Frame terpotong atau kedaluwarsa tidak boleh ditampilkan sebagai gambar baru.
 - **Sumber Media Foundation** adalah komponen Windows yang terdaftar untuk meneruskan gambar dari aplikasi V2 ke klien kamera melalui pipa lokal. Saat aliran putus, gambar menjadi hitam.
-- **Profil HD** adalah setelan sementara kamera target untuk Sesi V2 dengan exposure manual -5. Sebelum Mulai, simpan profil manual yang terverifikasi. Bila profil awal tidak dikenal, batalkan agar tidak kehilangan setelan.
+- **Profil HD** adalah setelan sementara kamera target untuk Sesi V2 dengan setelan Balanced (exposure manual -4, target 15 fps). Sebelum Mulai, simpan profil manual yang terverifikasi. Bila profil awal tidak dikenal, batalkan agar tidak kehilangan setelan.
 - **Pengendali sesi** adalah proses lokal yang mengawasi aliran, menghentikan sesi saat aplikasi ditutup dan memulihkan V1. Aplikasi tidak menyimpan gambar selama penggunaan biasa.
 - **Koreksi warna netral** mengurangi semburat warna pada bagian terang berdasarkan sampel yang mendekati abu-abu. Koreksi dibatasi, diperhalus antarframe dan dikurangi di bayangan agar warna kulit tetap alami.
 - **Pemulihan warna** adalah bagian dari Koreksi warna netral yang memperkuat warna merah yang lemah dan mengurangi semburat ungu pada tingkat terang menengah. Warna pekat, hitam dan sorotan terang tidak diperkuat.

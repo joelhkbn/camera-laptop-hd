@@ -9,7 +9,7 @@ Jalankan `KameraJernihHD-Setup.exe` (self-elevate UAC). Installer menyalin kompo
 3. Tutup preview di aplikasi tujuan sebelum klik Stop. Tunggu Berhenti. Kamera virtual hanya tersedia selama Sesi V2. Pengendali sesi mencoba mengembalikan profil manual dan tray V1. Jika pemulihan gagal, tutup aplikasi kamera lalu pilih profil di V1.
 4. Untuk melepas komponen V2, hentikan sesi, tutup semua klien lalu klik Lepas komponen dan setujui UAC. V1 tetap terpasang.
 
-Diperlukan kamera target tunggal, profil awal yang dikenal V1, FFmpeg dari WinGet pada %LOCALAPPDATA%\Microsoft\WinGet\Links\ffmpeg.exe dan .NET Framework 4.8. Gunakan satu klien pada satu waktu. Bila kamera sibuk, tutup klien lain. Angka fps panel mengukur aliran setelah filter dan dapat berfluktuasi saat pemanasan. Jumlah frame terkirim menghitung pengiriman ke sumber Media Foundation.
+Diperlukan kamera target tunggal, profil awal yang dikenal V1, FFmpeg dari WinGet pada %LOCALAPPDATA%\Microsoft\WinGet\Links\ffmpeg.exe dan .NET Framework 4.8. Gunakan satu klien pada satu waktu. Bila kamera sibuk, tutup klien lain. Profil HD memakai setelan Balanced (exposure -4, target 15 fps) agar wajah tetap terlihat di adegan redup/backlight; kamera virtual tetap 1280×720. Angka fps panel mengukur aliran setelah filter dan dapat berfluktuasi saat pemanasan. Jumlah frame terkirim menghitung pengiriman ke sumber Media Foundation.
 
 Gambar diproses lokal di memori. Koreksi warna netral bekerja pada area terang. Pemulihan warna mengurangi semburat ungu dan memperkuat merah yang lemah pada tingkat terang menengah. Ketajaman adaptif bekerja otomatis setiap Sesi V2. Tahap ini mengurangi bintik di area rata dan memperjelas garis yang masih tertangkap kamera. Tidak ada pengaturan tambahan.
 

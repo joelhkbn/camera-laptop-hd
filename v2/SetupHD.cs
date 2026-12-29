@@ -230,7 +230,7 @@ namespace KameraJernihHDSetup
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
             Controls.Add(new Label { Text = "Kamera Jernih HD", Font = new Font("Segoe UI", 18, FontStyle.Bold), Bounds = new Rectangle(22, 16, 420, 40) });
-            Controls.Add(new Label { Text = "Kamera virtual 720p 30 fps untuk Windows 11.", Bounds = new Rectangle(26, 62, 410, 26) });
+            Controls.Add(new Label { Text = "Kamera virtual 720p untuk Windows 11.", Bounds = new Rectangle(26, 62, 410, 26) });
             status.Bounds = new Rectangle(26, 96, 410, 44);
             status.Text = Installer.IsInstalled() ? "Sudah terpasang." : "Belum terpasang.";
             Controls.Add(status);

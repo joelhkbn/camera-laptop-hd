@@ -27,7 +27,7 @@ class CheckV2 {
         Check(Frames.Target(new[]{id})==id);
         Check(Frames.Target(new[]{id,id+"2"})==null);
         Check(Frames.Target(new[]{id.Replace("6366","63660")})==null);
-        Check(CamCtl.Program.HD.Exposure==-5);
+        Check(CamCtl.Program.HD.Exposure==-4);
         Check(CamCtl.Program.CanStart(false,"balanced",id));
         Check(!CamCtl.Program.CanStart(true,"balanced",id));
         Check(!CamCtl.Program.CanStart(false,"unknown",id));
