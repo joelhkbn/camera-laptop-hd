@@ -2,11 +2,11 @@
 
 ## Perbaikan bercak merah · 29 Desember 2026, 15.50 WITA
 
-- Filter: `vibrance` dihapus, `colortemperature` 6000→5550, blok `RedBoost` dihapus dari `Neutral` (koreksi netral global tetap). `checks/Session.cs` CheckChroma memakai 176/141; `checks/Neutral.cs` menguji `CheckNoRedPatch`.
-- Build `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-clean`; installer 803.840 byte SHA-256 `de75aba849f3e95b8eb9739a759d7a5dcd018753abf192ce20445462310fb9dc`. Dipasang elevated `/install /nolaunch` 15.44 WITA (exit 0); hash terpasang cocok (`KJSession` efb2d4e544de, `KameraJernihHD` dc1049693eac, `KJControl` d0d1c52f98c9, `KJHost` 997c0344908c, `KJSource.dll` 0cc3b791ee51).
+- Filter: `vibrance` dihapus, `colortemperature` 6000→5800 (build 5550 sebelumnya dinilai pengguna terlalu hangat/"padang pasir"), blok `RedBoost` dihapus dari `Neutral` (koreksi netral global tetap). `checks/Session.cs` CheckChroma memakai 174/139; `checks/Neutral.cs` menguji `CheckNoRedPatch`.
+- Build `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-clean`; installer 803.840 byte SHA-256 `bc118832fa3b844a12407d9303a5688230e35f168bbcca29ce38e8f19cf8a15b`. Dipasang elevated `/install /nolaunch` 15.53 WITA (exit 0); hash terpasang cocok (`KJSession` 1a560538d44f, `KameraJernihHD` 47bbaa4aec21, `KJControl` b75a24574250, `KJHost` 997c0344908c, `KJSource.dll` 0cc3b791ee51).
 - Tes: CheckV2 25, Session, UI, Neutral, AI fallback lulus; V1 305 lulus.
-- Offline H1 vs AO3: Balanced wall_std 5,88→1,77, wall_red 5,81→0,00, cab_red 40,61→1,55, face_std 10,63→1,78, face_p95 36,88→13,00, redpatch 2,07→0,00. Smooth wall_std 7,43→2,94, wall_red 5,18→1,56, cab_red 32,71→0,19, face_std 14,30→3,35, face_p95 36,36→12,63, redpatch 1,47→0,00. Playback 51,7 fps (p95 19,2 ms) dan 47,5 fps (p95 20,4 ms), 0 frame >66 ms.
-- Chrome 30 detik dengan KJSession terpasang: `Aktif | V2 Natural`, track 480/480 unik, preview 475/475 unik, ~16 fps, Stop `Berhenti`, tray V1 PID 77860, `MATCH balanced: yes`. Screenshot `D:\Codex\Outputs\camera-laptop-hd\v2\clean-verify-1545\chrome-track.png`; bukti perbandingan `D:\Codex\Outputs\camera-laptop-hd\v2\red-review\compare-H1-AO3.png`.
+- Offline T5800 vs AO3: Balanced wall_std 5,88→1,83, wall_red 5,81→0,00, cab_red 40,61→1,12, face_std 10,63→1,70, face_p95 36,88→10,88, redpatch 2,07→0,00. Smooth wall_std 7,43→2,68, wall_red 5,18→1,00, cab_red 32,71→0,17, face_std 14,30→2,95, face_p95 36,36→10,52, redpatch 1,47→0,00. Playback 45,2 fps (p95 20,2 ms) dan 41,1 fps (p95 23,0 ms), 0 frame >66 ms.
+- Chrome 30 detik dengan KJSession terpasang: `Aktif | V2 Natural`, track 480/480 unik, preview 478/478 unik, ~16 fps, Stop `Berhenti`, tray V1 PID 79224, `MATCH balanced: yes`. Screenshot `D:\Codex\Outputs\camera-laptop-hd\v2\clean-verify-1554\chrome-track.png`; bukti perbandingan `D:\Codex\Outputs\camera-laptop-hd\v2\red-review\compare-T5800-AO3.png` dan `compare-T5800-AO3-motion.mp4`.
 - Release publik `v2.0.0` tetap ditarik dan belum dirilis ulang. `develop/v2-camera` memuat perbaikan; `main` masih berisi README penarikan rilis. Jangan rilis ulang tanpa permintaan eksplisit pengguna.
 
 ## Status terbaru · rilis v2.0.0 DITARIK
