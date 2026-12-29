@@ -5,10 +5,10 @@ using System.Threading;
 
 internal sealed class Session {
     // Penghalusan spasial ringan tanpa perataan temporal agar gerakan tidak berbayang.
-    // Bulatkan kroma di sekitar 128 agar abu-abu tetap netral saat saturasi dinaikkan.
+    // Kroma diratakan agar noise warna tidak menjadi bercak; kehangatan 5500 tanpa vibrance.
     internal const string Filter="format=yuv420p,removegrain=m0=3,boxblur=lr=0:lp=0:cr=3:cp=2,"+
         "lutyuv=y='16+219*pow(max(val-16,0)/219,0.42)',"+
-        "eq=saturation=1.08:contrast=1.03,vibrance=intensity=1.0,colortemperature=temperature=6000,"+
+        "eq=saturation=1.08:contrast=1.03,colortemperature=temperature=5550,"+
         "eq=contrast=1.35,unsharp=5:5:0.8:5:5:0,format=nv12";
     static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Tray=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),@"KameraJernih\KameraJernih.exe");
@@ -354,13 +354,6 @@ internal sealed class Neutral {
     double u,v;
     bool initialized;
     static int Limit(int x,int min,int max) { return x<min?min:x>max?max:x; }
-    // Kenaikan V dibuat landai pada 133..136 agar variasi kecil tidak membentuk bercak.
-    static int RedBoost(int red) {
-        if(red<=133) return (red-130)*3;
-        if(red<=136) return red-124;
-        if(red<=144) return 12+(red-136)*3;
-        return (184-red)*9/10;
-    }
     internal void Apply(byte[] frame) {
         int su=0,sv=0,n=0;
         for(int y=0;y<Height;y+=8) for(int x=0;x<Width;x+=8) {
@@ -383,14 +376,6 @@ internal sealed class Neutral {
                 int blue=frame[i],red=frame[i+1];
                 int weight=Limit(light-104,0,64);
                 int du=a*weight/64, dv=b*weight/64;
-                // Pemulihan warna dibatasi untuk sinyal merah lemah di tingkat terang menengah.
-                if(light>40 && light<168 && red>130 && red<184 && Math.Abs(blue-127)<16) {
-                    int strength=Limit(Math.Min(light-40,168-light),0,32);
-                    strength=Math.Min(strength,(16-Math.Abs(blue-127))*4);
-                    int shift=Math.Min(10,Math.Min((red-130)*3,184-red));
-                    du-=(shift*strength+16)/32;
-                    dv+=(RedBoost(red)*strength+16)/32;
-                }
                 frame[i]=(byte)Limit(blue+du,0,255);
                 frame[i+1]=(byte)Limit(red+dv,0,255);
             }

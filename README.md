@@ -11,7 +11,7 @@ V1 dan V2 bisa dipasang berdampingan. V2 tidak menghapus V1.
 
 ## Status V2
 
-**V2 belum dirilis.** Release V2.0.0 sudah ditarik karena masih muncul bercak merah pada gambar. Perbaikan sedang dikerjakan dan akan dirilis ulang setelah lolos uji.
+**V2 belum dirilis ulang.** Release V2.0.0 sudah ditarik karena muncul bercak merah pada gambar. Perbaikan bercak merah sudah lolos uji offline dan Chrome 30 detik di build pengembangan, tetapi belum dirilis ulang ke publik.
 
 Untuk sekarang, pakai **V1** di [Releases v1.0.0](https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0). Source V2 tetap ada di folder `v2/` untuk pengembangan.
 
@@ -34,7 +34,7 @@ Syarat V2 jika dijalankan dari source: Windows 10/11 64-bit, .NET Framework 4.8,
 1. **V1** memperbaiki kamera dengan mengatur kontrol UVC lewat tray. Hasilnya lumayan, tapi pengguna masih harus memilih profil dan kualitasnya belum konsisten.
 2. **V2 awal** menambahkan kamera virtual dan filter AI. Di satu frame hasilnya bagus, tapi begitu ada gerakan, wajah dan rambut berubah seperti cat air.
 3. **V2 Natural** membuang perataan temporal yang bikin bayangan. Gerakan jadi lebih natural, tapi warna masih pucat dan gambar terasa berkabut.
-4. **V2 AO3** menambahkan kehangatan warna, kontras, dan detail rambut yang lebih pas. Pengguna memberi nilai **74/100**; tes Chrome 30 detik mendapat **479/479 frame unik** dengan sekitar **16 fps**. Setelah dipakai lebih lama, muncul bercak merah pada area terang/netral. Release V2.0.0 ditarik dan perbaikan dilanjutkan.
+4. **V2 AO3** menambahkan kehangatan warna, kontras, dan detail rambut yang lebih pas. Pengguna memberi nilai **74/100**; tes Chrome 30 detik mendapat **479/479 frame unik** dengan sekitar **16 fps**. Setelah dipakai lebih lama, muncul bercak merah pada area terang/netral. Release V2.0.0 ditarik; vibrance dihapus, suhu warna diturunkan ke 5500, dan pemulihan merah dihapus. Bercak merah hilang di uji offline dan Chrome 30 detik, tetapi V2 belum dirilis ulang.
 
 ## Apa itu Kamera Jernih HD?
 
@@ -59,8 +59,9 @@ Jika kamera sibuk, tutup aplikasi kamera lain lalu coba lagi. Gunakan satu aplik
 
 ## Hasil tes
 
-- Chrome 30 detik (build sebelum perbaikan bercak merah): **479/479** hash frame unik di track, **473/473** di preview, sekitar **16 fps**. Stop mengembalikan profil `Balanced` dan tray V1.
-- Uji offline pada rekaman lokal: sekitar **39 fps** (p95 25–26 ms), tidak ada frame di atas 66 ms.
+- Chrome 30 detik build perbaikan bercak merah: **480/480** hash frame unik di track, **475/475** di preview, sekitar **16 fps**. Stop mengembalikan profil `Balanced` dan tray V1.
+- Uji offline build perbaikan: sekitar **47–52 fps** (p95 19–20 ms), tidak ada frame di atas 66 ms.
+- Uji bercak merah offline: variasi warna dinding turun dari 5,88 ke 1,77 (Balanced) dan 7,43 ke 2,94 (Smooth); tidak ada lagi piksel bercak merah di uji bidang.
 - Tes V2: `CheckV2` 25 pemeriksaan, `Session`, `UI`, `Neutral`, dan fallback AI lulus.
 - Tes V1: 305 pemeriksaan lulus.
 - **Belum diuji:** Zoom, Windows Camera, dan Meet belum diverifikasi di sesi ini. Yang sudah diuji adalah Chrome. Kompatibilitas semua aplikasi belum dijamin.

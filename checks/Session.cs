@@ -118,7 +118,7 @@ class SessionChecks {
             }
             if(high-low>24) throw new Exception("chroma speckles "+(high-low));
             if(frame[33]-frame[30]<25) throw new Exception("luma edge");
-            int expected=n==0?184:144;
+            int expected=n==0?176:141;
             if(Math.Abs(frame[uv+16*width+75]-expected)>3) throw new Exception("color bleed");
         }
         if(!p.WaitForExit(5000) || p.ExitCode!=0) throw new Exception("chroma filter");

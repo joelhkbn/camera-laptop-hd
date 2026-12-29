@@ -1,4 +1,13 @@
-# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 15.35 WITA
+# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 15.50 WITA
+
+## Perbaikan bercak merah · 29 Desember 2026, 15.50 WITA
+
+- Filter: `vibrance` dihapus, `colortemperature` 6000→5550, blok `RedBoost` dihapus dari `Neutral` (koreksi netral global tetap). `checks/Session.cs` CheckChroma memakai 176/141; `checks/Neutral.cs` menguji `CheckNoRedPatch`.
+- Build `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-clean`; installer 803.840 byte SHA-256 `de75aba849f3e95b8eb9739a759d7a5dcd018753abf192ce20445462310fb9dc`. Dipasang elevated `/install /nolaunch` 15.44 WITA (exit 0); hash terpasang cocok (`KJSession` efb2d4e544de, `KameraJernihHD` dc1049693eac, `KJControl` d0d1c52f98c9, `KJHost` 997c0344908c, `KJSource.dll` 0cc3b791ee51).
+- Tes: CheckV2 25, Session, UI, Neutral, AI fallback lulus; V1 305 lulus.
+- Offline H1 vs AO3: Balanced wall_std 5,88→1,77, wall_red 5,81→0,00, cab_red 40,61→1,55, face_std 10,63→1,78, face_p95 36,88→13,00, redpatch 2,07→0,00. Smooth wall_std 7,43→2,94, wall_red 5,18→1,56, cab_red 32,71→0,19, face_std 14,30→3,35, face_p95 36,36→12,63, redpatch 1,47→0,00. Playback 51,7 fps (p95 19,2 ms) dan 47,5 fps (p95 20,4 ms), 0 frame >66 ms.
+- Chrome 30 detik dengan KJSession terpasang: `Aktif | V2 Natural`, track 480/480 unik, preview 475/475 unik, ~16 fps, Stop `Berhenti`, tray V1 PID 77860, `MATCH balanced: yes`. Screenshot `D:\Codex\Outputs\camera-laptop-hd\v2\clean-verify-1545\chrome-track.png`; bukti perbandingan `D:\Codex\Outputs\camera-laptop-hd\v2\red-review\compare-H1-AO3.png`.
+- Release publik `v2.0.0` tetap ditarik dan belum dirilis ulang. `develop/v2-camera` memuat perbaikan; `main` masih berisi README penarikan rilis. Jangan rilis ulang tanpa permintaan eksplisit pengguna.
 
 ## Status terbaru · rilis v2.0.0 DITARIK
 
@@ -15,7 +24,7 @@
 
 ## Status terpasang 15.15 WITA · AO3
 
-- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**. V1 publik tetap `v1.0.0`; V2 pernah digabung ke `main` lalu rilisnya ditarik. Lihat Status terbaru di atas.
+- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**. V1 publik tetap `v1.0.0`; V2 pernah digabung ke `main` lalu rilisnya ditarik. Build terpasang sekarang adalah perbaikan `natural-clean`; lihat bagian Perbaikan bercak merah di atas.
 
 - Pengguna menilai AO3 74/100 ("udah bagus"). AO3 dipasang elevated `/install /nolaunch` pukul 15.13 WITA (exit 0): installer `KameraJernihHD-Setup.exe` 803.840 byte, salinan di `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`, backup installer sebelumnya `backup-1249.exe`. Hash terpasang cocok dengan build `natural-motion`: `KJSession.exe` 6610b1e7b8c7, `KameraJernihHD.exe` d821fe288b7f, `KJHost.exe` 997c0344908c, `KJSource.dll` 0cc3b791ee51. `KJRegister install` exit 0, shortcut Start Menu, entri Uninstall.
 - Chrome 30 detik dengan KJSession terpasang (`C:\Program Files\KameraJernihHD\KJSession.exe`): `Aktif | V2 Natural`; track 479/479 hash unik; preview 473/473 unik; sekitar 16 fps; Stop mencetak `Berhenti`. Tray V1 kembali aktif (PID 63020) dan profil `MATCH balanced: yes`. Screenshot: `D:\Codex\Outputs\camera-laptop-hd\v2\ao3-verify-1513\chrome-track.png`.
@@ -60,9 +69,9 @@
 
 ## Urutan kerja berikutnya
 
-1. Minta pengguna menguji AO3 di Zoom/Windows Camera/Meet dan konfirmasi efek cat air/ghosting hilang di video nyata. Jangan bergabung ke rapat atau mengirim gambar.
+1. Minta pengguna menguji build perbaikan `natural-clean` di Zoom/Windows Camera/Meet dan konfirmasi bercak merah hilang di video nyata. Jangan bergabung ke rapat atau mengirim gambar.
 2. Bila pengguna minta tuning lanjutan, lakukan offline dulu dan tunjukkan perbandingan gerakan (bukan hanya satu frame).
-3. Bila kualitas disetujui, baru pertimbangkan merge/rilis V2 atas permintaan eksplisit. Jangan merge ke `main` atau membuat rilis V2 otomatis.
+3. Jangan rilis ulang atau merge ke `main` tanpa permintaan eksplisit pengguna.
 
 ## Perintah lokal PowerShell dari akar repo
 
