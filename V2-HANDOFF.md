@@ -4,7 +4,7 @@ Dokumen ini adalah status terkini untuk melanjutkan pekerjaan. Riwayat lengkap a
 
 ## Ringkasan status
 
-- Repo lokal: `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD **setelah commit filter spasial** (lihat `git log -1`), sudah di-push ke `origin/develop/v2-camera`. `main` ada di `c39c53e`. **V2 belum di-merge dan belum dirilis.**
+- Repo lokal: `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD **9b07d4e** (`Replace temporal V2 filter with spatial-only natural filter`), sudah di-push ke `origin/develop/v2-camera`. `main` ada di `c39c53e`. **V2 belum di-merge dan belum dirilis.**
 - V1 publik: `https://github.com/joelhkbn/camera-laptop-hd`, rilis `v1.0.0` di `https://github.com/joelhkbn/camera-laptop-hd/releases/tag/v1.0.0` berisi `KameraJernih-Setup.exe`, `KameraJernih-1.0.0.zip`, dan `SHA256SUMS`.
 - Pengguna mengirim video 12.22 WITA dari build V2 Natural sebelumnya (hash `KJSession.exe` 9f9245ab92fc). Video masih menunjukkan ghosting berat saat bergerak, wajah merah/posterisasi, dan latar terbakar. Penyebabnya bukan hanya Detail/AI: `Session.Filter` memakai `atadenoise` dan `hqdn3d` temporal, `gblur` ganda, `lutyuv` agresif, dan boost chroma 1.65/1.85.
 - Perbaikan terakhir: `Session.Filter` diganti menjadi filter spasial ringan tanpa perataan temporal:
