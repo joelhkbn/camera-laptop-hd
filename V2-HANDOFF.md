@@ -8,12 +8,12 @@
 - Build kandidat: `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-motion`. Tes lulus: CheckV2 25, Session, UI, Neutral, AI fallback. `checks/Session.cs` sekarang menguji gerakan, warna, filter kroma, dan luma; tes Kontras bayangan dihapus karena fiturnya dibuang.
 - Uji offline pada rekaman lokal (`raw-balanced.mkv`, `raw-smooth.mkv`, 90 frame): `Playback.exe` memproses 42,7 fps (p95 23,2 ms) dan 38,7 fps (p95 26,2 ms), tidak ada frame >66 ms. Ini belum mengukur fps Chrome.
 - Metrik noise/detail: wall std 1,60→0,58 (balanced) dan 2,23→0,77 (smooth); cheek 3,14→1,19 dan 10,54→9,69; hair 3,99→1,48 dan 12,72→11,95. Angka hair turun karena grain berkurang; pemeriksaan visual menunjukkan rambut tetap terbaca dan tidak berbayang.
-- Bukti privat di `D:\Codex\Outputs\camera-laptop-hd\v2\motion-review\`: `compare-E.png`, `E-face70.png`, `motion-E.png`, `compare-E-smooth.png`, `motion-baseline.png`. Jangan masukkan gambar ke Git atau kirim ke pihak lain.
+- Bukti privat di `D:\Codex\Outputs\camera-laptop-hd\v2\motion-review\`: `compare-motion-candidate.png`, `motion-candidate-smooth.mp4`, `E-face70.png`, `motion-E.png`, `compare-E-smooth.png`, `motion-baseline.png`. Jangan masukkan gambar ke Git atau kirim ke pihak lain.
 - Kandidat **belum dipasang** dan belum diuji Chrome. Wajib tunjukkan perbandingan ke pengguna lebih dulu; kamera dan instalasi tetap tidak disentuh sampai disetujui.
 
 ## Status terverifikasi
 
-- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**. Lihat `git log -1` untuk HEAD. V1 publik tetap `v1.0.0`; V2 belum digabung ke `main` atau dirilis.
+- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD kandidat **91a5edd** (`Add motion-gated noise reduction candidate for V2 Natural`). V1 publik tetap `v1.0.0`; V2 belum digabung ke `main` atau dirilis.
 - Build dan installer aktif di `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-mint\bin`. Installer juga tersedia di `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`. Folder `bin` di induk `v2-x64` masih build lama. Jangan jalankan `pace.py` untuk memeriksa instalasi baru karena membuka bin lama dan membuat sesi sendiri.
 - Instalasi V2 terverifikasi. Awalan SHA-256 installer `ebae9e27e3e7`, KJSession `1cabe18658fc`, KameraJernihHD `ac8968f5af45`. Instalasi V1 tidak diubah. Tray V1 sebelumnya elevated menghalangi Mulai; tray sudah dijalankan ulang dengan hak biasa.
 - Mulai dan Stop panel terpasang lolos tanpa elevasi. Chrome offline 30 detik, 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel Berhenti, profil `MATCH balanced: yes`, dan tray V1 aktif. Periksa kembali saat meneruskan.
@@ -39,7 +39,7 @@
 
 ## Urutan kerja berikutnya
 
-1. Tunjukkan perbandingan kandidat (`compare-E.png`, `E-face70.png`, `motion-E.png`, `compare-E-smooth.png`) ke pengguna. Minta penilaian wajah, rambut, dan gerakan.
+1. Tunjukkan perbandingan kandidat (`compare-motion-candidate.png`, `motion-candidate-smooth.mp4`) ke pengguna. Minta penilaian wajah, rambut, dan gerakan.
 2. Bila disetujui, buat installer dari build `natural-motion`, pasang elevated `/install /nolaunch`, verifikasi hash, lalu uji Chrome 30 detik dengan panel terpasang. Jangan memakai `pace.py` dari bin lama.
 3. Bila belum disetujui, tuning Peredaman noise berbasis gerakan secara offline; jangan pasang kandidat.
 4. Setelah lolos Chrome, minta pengguna menguji di Zoom/Windows Camera/Meet. Jangan merge atau rilis V2 tanpa permintaan eksplisit.
