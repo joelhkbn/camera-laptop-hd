@@ -2,13 +2,15 @@
 
 ## Status terpasang 15.15 WITA · AO3
 
+- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD **7679c9c** (`Record AO3 install and Chrome verification`). V1 publik tetap `v1.0.0`; V2 belum digabung ke `main` atau dirilis.
+
 - Pengguna menilai AO3 74/100 ("udah bagus"). AO3 dipasang elevated `/install /nolaunch` pukul 15.13 WITA (exit 0): installer `KameraJernihHD-Setup.exe` 803.840 byte, salinan di `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`, backup installer sebelumnya `backup-1249.exe`. Hash terpasang cocok dengan build `natural-motion`: `KJSession.exe` 6610b1e7b8c7, `KameraJernihHD.exe` d821fe288b7f, `KJHost.exe` 997c0344908c, `KJSource.dll` 0cc3b791ee51. `KJRegister install` exit 0, shortcut Start Menu, entri Uninstall.
 - Chrome 30 detik dengan KJSession terpasang (`C:\Program Files\KameraJernihHD\KJSession.exe`): `Aktif | V2 Natural`; track 479/479 hash unik; preview 473/473 unik; sekitar 16 fps; Stop mencetak `Berhenti`. Tray V1 kembali aktif (PID 63020) dan profil `MATCH balanced: yes`. Screenshot: `D:\Codex\Outputs\camera-laptop-hd\v2\ao3-verify-1513\chrome-track.png`.
 - Belum diuji di Zoom/Windows Camera/Meet. V2 belum di-merge ke `main` dan belum dirilis.
 
 ## Riwayat kandidat 13.30 WITA · Peredaman noise berbasis gerakan
 
-- Instalasi dan kamera tidak disentuh. Versi terpasang tetap commit **9c4e6de** (`natural-mint`), sudah terverifikasi Chrome 30 detik 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel V2 gelap aksen mint, empat tombol lama, profil HD tetap.
+- Saat itu instalasi dan kamera tidak disentuh; versi terpasang masih commit **9c4e6de** (`natural-mint`), sudah terverifikasi Chrome 30 detik 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel V2 gelap aksen mint, empat tombol lama, profil HD tetap.
 - Kandidat 13.05 dengan **Kontras bayangan** ditolak setelah evaluasi offline: wajah menjadi bercak gelap/merah dan rambut terlalu kontras. Penyebabnya bukan filter spasial, melainkan tahap Kontras bayangan. Kode Kontras bayangan sudah dihapus dari working tree.
 - Kandidat baru di working tree: filter spasial (`removegrain=m0=3`, `boxblur` kroma, gamma 0.42, saturasi 1.08, `vibrance=1.0`, `colortemperature=6000`, kontras 1.35, `unsharp=5:5:0.8`) + Koreksi warna netral baseline `9c4e6de` + **Peredaman noise berbasis gerakan** (`Detail.ApplyMotion`). Tidak ada Kontras bayangan. Pengguna menilai kandidat warna baseline 65/100, lalu mengirim referensi Max Clean 1.6 fps; W1 dinilai "lumayan" tetapi berkabut, kontras dinaikkan ke 1.35 (AI1, dinilai 69/100), lalu `removegrain` diturunkan ke m0=2 dan unsharp dinaikkan ke 1.0 (AN3) karena detail rambut kurang; AN3 dinilai terlalu tajam, sehingga dipilih m0=3 + unsharp 0.8 (AO3).
 - Build kandidat: `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-motion`. Tes lulus: CheckV2 25, Session, UI, Neutral, AI fallback. `checks/Session.cs` sekarang menguji gerakan, warna, filter kroma, dan luma; tes Kontras bayangan dihapus karena fiturnya dibuang.
