@@ -4,11 +4,11 @@
 
 - Instalasi dan kamera tidak disentuh. Versi terpasang tetap commit **9c4e6de** (`natural-mint`), sudah terverifikasi Chrome 30 detik 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel V2 gelap aksen mint, empat tombol lama, profil HD tetap.
 - Kandidat 13.05 dengan **Kontras bayangan** ditolak setelah evaluasi offline: wajah menjadi bercak gelap/merah dan rambut terlalu kontras. Penyebabnya bukan filter spasial, melainkan tahap Kontras bayangan. Kode Kontras bayangan sudah dihapus dari working tree.
-- Kandidat baru di working tree: filter spasial baseline (`removegrain=m0=4,boxblur` kroma, gamma 0.42, saturasi 1.08, unsharp ringan) + Koreksi warna netral dengan Peredaman bintik warna dan penguatan merah berbasis area sekitar + **Peredaman noise berbasis gerakan** (`Detail.ApplyMotion`). Tidak ada Kontras bayangan.
+- Kandidat baru di working tree: filter spasial baseline (`removegrain=m0=4,boxblur` kroma, gamma 0.42, saturasi 1.08, unsharp ringan) + Koreksi warna netral baseline `9c4e6de` + **Peredaman noise berbasis gerakan** (`Detail.ApplyMotion`). Tidak ada Kontras bayangan. Pengguna menilai kandidat sebelumnya 65/100: gerakan bagus, hanya warna yang kalah; karena itu Neutral dikembalikan ke baseline agar warna sama dengan versi terpasang.
 - Build kandidat: `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-motion`. Tes lulus: CheckV2 25, Session, UI, Neutral, AI fallback. `checks/Session.cs` sekarang menguji gerakan, warna, filter kroma, dan luma; tes Kontras bayangan dihapus karena fiturnya dibuang.
-- Uji offline pada rekaman lokal (`raw-balanced.mkv`, `raw-smooth.mkv`, 90 frame): `Playback.exe` memproses 42,7 fps (p95 23,2 ms) dan 38,7 fps (p95 26,2 ms), tidak ada frame >66 ms. Ini belum mengukur fps Chrome.
+- Uji offline pada rekaman lokal (`raw-balanced.mkv`, `raw-smooth.mkv`, 90 frame): `Playback.exe` memproses 56,8 fps (p95 16,8 ms) dan 50,5 fps (p95 20,0 ms), tidak ada frame >66 ms. Ini belum mengukur fps Chrome.
 - Metrik noise/detail: wall std 1,60→0,58 (balanced) dan 2,23→0,77 (smooth); cheek 3,14→1,19 dan 10,54→9,69; hair 3,99→1,48 dan 12,72→11,95. Angka hair turun karena grain berkurang; pemeriksaan visual menunjukkan rambut tetap terbaca dan tidak berbayang.
-- Bukti privat di `D:\Codex\Outputs\camera-laptop-hd\v2\motion-review\`: `compare-motion-candidate.png`, `motion-candidate-smooth.mp4`, `E-face70.png`, `motion-E.png`, `compare-E-smooth.png`, `motion-baseline.png`. Jangan masukkan gambar ke Git atau kirim ke pihak lain.
+- Bukti privat di `D:\Codex\Outputs\camera-laptop-hd\v2\motion-review\`: `compare-motion-colorfix.png`, `motion-colorfix-smooth.mp4`, `compare-motion-candidate.png`, `motion-candidate-smooth.mp4`, `E-face70.png`, `motion-E.png`, `compare-E-smooth.png`, `motion-baseline.png`. Jangan masukkan gambar ke Git atau kirim ke pihak lain.
 - Kandidat **belum dipasang** dan belum diuji Chrome. Wajib tunjukkan perbandingan ke pengguna lebih dulu; kamera dan instalasi tetap tidak disentuh sampai disetujui.
 
 ## Status terverifikasi
@@ -39,7 +39,7 @@
 
 ## Urutan kerja berikutnya
 
-1. Tunjukkan perbandingan kandidat (`compare-motion-candidate.png`, `motion-candidate-smooth.mp4`) ke pengguna. Minta penilaian wajah, rambut, dan gerakan.
+1. Tunjukkan perbandingan kandidat warna baseline (`compare-motion-colorfix.png`, `motion-colorfix-smooth.mp4`) ke pengguna. Minta penilaian wajah, rambut, dan gerakan.
 2. Bila disetujui, buat installer dari build `natural-motion`, pasang elevated `/install /nolaunch`, verifikasi hash, lalu uji Chrome 30 detik dengan panel terpasang. Jangan memakai `pace.py` dari bin lama.
 3. Bila belum disetujui, tuning Peredaman noise berbasis gerakan secara offline; jangan pasang kandidat.
 4. Setelah lolos Chrome, minta pengguna menguji di Zoom/Windows Camera/Meet. Jangan merge atau rilis V2 tanpa permintaan eksplisit.

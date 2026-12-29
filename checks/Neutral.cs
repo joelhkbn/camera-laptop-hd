@@ -20,8 +20,8 @@ class NeutralChecks {
             frame[uv+x+1]=patches[p,2];
         }
         new Neutral().Apply(frame);
-        if(frame[uv]<123 || frame[uv]>126 || frame[uv+1]<134 || frame[uv+1]>137)
-            throw new Exception("weak red patch "+frame[uv]+" "+frame[uv+1]);
+        if(frame[uv]<115 || frame[uv]>122 || frame[uv+1]<138 || frame[uv+1]>145)
+            throw new Exception("purple midtones");
         if(frame[uv+2]<114 || frame[uv+2]>126 || frame[uv+3]<163 || frame[uv+3]>182)
             throw new Exception("muted red");
         for(int p=0;p<patches.GetLength(0);p++) {
@@ -30,22 +30,10 @@ class NeutralChecks {
                 throw new Exception("unrelated color changed "+p);
         }
         if(frame[uv+12]!=128 || frame[uv+13]!=128) throw new Exception("highlight");
-        var noHighlight=Sample(90,128,128);
-        noHighlight[uv]=127;
-        noHighlight[uv+1]=133;
+        var noHighlight=Sample(90,127,133);
         new Neutral().Apply(noHighlight);
         if(noHighlight[uv]!=frame[uv] || noHighlight[uv+1]!=frame[uv+1])
             throw new Exception("midtones depend on background");
-        var shadows=Sample(61,131,130);
-        new Neutral().Apply(shadows);
-        if(shadows[uv+1]>131) throw new Exception("tinted shadow");
-        // Bidang merah lemah yang konsisten dibedakan dari satu bintik terisolasi.
-        var patch=Sample(90,129,130);
-        patch[uv+101]=133;
-        new Neutral().Apply(patch);
-        if(patch[uv]>126 || patch[uv+1]<134 || patch[uv+1]>138 ||
-           patch[uv+101]-patch[uv+1]>6)
-            throw new Exception("weak uniform red "+patch[uv]+" "+patch[uv+1]);
     }
     static void Main(){
         CheckRecovery();
@@ -57,8 +45,7 @@ class NeutralChecks {
             int i=uv+2*v+1;
             int step=ramp[i]-ramp[i-2];
             if(step<0 || step>4) throw new Exception("red ramp "+v);
-            if(v<=136 && (step>2 || Math.Abs(ramp[i-1]-ramp[i-3])>1))
-                throw new Exception("red speckles "+v);
+            if(v>=134 && v<=136 && step>2) throw new Exception("red speckles "+v);
             if(v>=184 && (ramp[i]!=v || ramp[i-1]!=127)) throw new Exception("strong red");
         }
         var c=new Neutral();

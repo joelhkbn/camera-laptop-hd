@@ -350,39 +350,17 @@ internal sealed class Detail {
 // NV12, one interleaved pair per 2x2 luma block.
 internal sealed class Neutral {
     const int Width=1280, Height=720, Chroma=Width*Height;
-    const int Stride=Width/2+1;
-    readonly int[] sums=new int[Stride*(Height/2+1)];
-    // Jumlah awalan di bidang V. Batasi sumbangan merah pekat dari objek tetangga.
-    void MeasureRed(byte[] frame){
-        for(int y=0;y<Height/2;y++){
-            int sum=0, row=(y+1)*Stride;
-            for(int x=0;x<Width/2;x++){
-                int i=y*Width+2*x;
-                int light=frame[(2*y)*Width+2*x];
-                if(light>40 && light<168) sum+=Limit(frame[Chroma+i+1]-129,-5,6);
-                sums[row+x+1]=sums[row+x+1-Stride]+sum;
-            }
-        }
-    }
-    int Warmth(int x,int y){
-        int left=Math.Max(0,x-10),right=Math.Min(Width/2,x+11);
-        int top=Math.Max(0,y-10),bottom=Math.Min(Height/2,y+11);
-        int sum=sums[bottom*Stride+right]-sums[bottom*Stride+left]
-               -sums[top*Stride+right]+sums[top*Stride+left];
-        int area=(right-left)*(bottom-top);
-        return Limit((sum*5+area/2)/area,0,20);
-    }
     double u,v;
     bool initialized;
     static int Limit(int x,int min,int max) { return x<min?min:x>max?max:x; }
-    // Dekat abu-abu, perubahan satu tingkat hanya boleh menambah satu tingkat merah.
+    // Kenaikan V dibuat landai pada 133..136 agar variasi kecil tidak membentuk bercak.
     static int RedBoost(int red) {
-        if(red<=136) return red-130;
-        if(red<=144) return 6+(red-136)*3;
-        return (184-red)*3/4;
+        if(red<=133) return (red-130)*3;
+        if(red<=136) return red-124;
+        if(red<=144) return 12+(red-136)*3;
+        return (184-red)*9/10;
     }
     internal void Apply(byte[] frame) {
-        MeasureRed(frame);
         int su=0,sv=0,n=0;
         for(int y=0;y<Height;y+=8) for(int x=0;x<Width;x+=8) {
             int light=frame[y*Width+x], i=Chroma+y/2*Width+x;
@@ -405,13 +383,12 @@ internal sealed class Neutral {
                 int weight=Limit(light-104,0,64);
                 int du=a*weight/64, dv=b*weight/64;
                 // Pemulihan warna dibatasi untuk sinyal merah lemah di tingkat terang menengah.
-                if(light>40 && light<168 && red>=128 && red<184 && Math.Abs(blue-127)<16) {
+                if(light>40 && light<168 && red>130 && red<184 && Math.Abs(blue-127)<16) {
                     int strength=Limit(Math.Min(light-40,168-light),0,32);
                     strength=Math.Min(strength,(16-Math.Abs(blue-127))*4);
-                    int warm=Warmth(x/2,y/2)*Limit(148-red,0,12)*Limit(light-56,0,32)/(12*32);
-                    int shift=Math.Min(10,Math.Min(Math.Max(0,red-130)+(warm*2+1)/3,184-red));
+                    int shift=Math.Min(10,Math.Min((red-130)*3,184-red));
                     du-=(shift*strength+16)/32;
-                    dv+=((Math.Max(0,RedBoost(red))+warm)*strength+16)/32;
+                    dv+=(RedBoost(red)*strength+16)/32;
                 }
                 frame[i]=(byte)Limit(blue+du,0,255);
                 frame[i+1]=(byte)Limit(red+dv,0,255);
