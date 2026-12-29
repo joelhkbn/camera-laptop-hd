@@ -13,7 +13,7 @@ Diperlukan kamera target tunggal, profil awal yang dikenal V1, FFmpeg dari WinGe
 
 Gambar diproses lokal di memori. Koreksi warna netral bekerja pada area terang. Pemulihan warna mengurangi semburat ungu dan memperkuat merah yang lemah pada tingkat terang menengah. Ketajaman adaptif bekerja otomatis setiap Sesi V2. Tahap ini mengurangi bintik di area rata dan memperjelas garis yang masih tertangkap kamera. Tidak ada pengaturan tambahan.
 
-Jika GPU AMD dengan OpenCL tersedia, Sesi V2 memakai **AI AMD**: Peredaman noise AI dan Super-resolution 2× di atas V2 Detail. Panel menampilkan `AI AMD` saat jalur ini aktif. Bila GPU tidak tersedia atau terlalu lambat, Sesi V2 otomatis memakai `V2 Detail` saja. Model dilatih dari pola sintetis (`v2/model/train.py`) dan tidak memerlukan Python saat aplikasi berjalan.
+Sesi V2 default memakai **V2 Natural**: Koreksi warna netral saja, tanpa Ketajaman adaptif atau AI, agar gerakan video tetap natural. Panel menampilkan `V2 Natural`. V2 Detail dan AI AMD (Peredaman noise AI + Super-resolution 2×) tetap ada di kode dan tes sebagai jalur eksperimental, tetapi tidak dipakai default karena menimbulkan artefak watercolor saat objek bergerak. Model dilatih dari pola sintetis (`v2/model/train.py`) dan tidak memerlukan Python saat aplikasi berjalan.
 
 Kamera HP hanya digunakan sebagai sumber Gambar pembanding saat pengujian. Aplikasi berjalan tanpa iVCam dan tetap memakai kamera target. Detail kecil bisa terlihat lembut saat cahaya redup. Sorotan di belakang subjek bisa membuat wajah terlihat gelap. Belum ada jaminan kompatibilitas semua aplikasi.
 

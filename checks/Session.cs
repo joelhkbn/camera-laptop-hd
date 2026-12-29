@@ -4,11 +4,11 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
 class SessionChecks {
- static byte[] ProcessFrame(byte[] src){
+ static byte[] ProcessFrame(byte[] src,bool enhance=true){
     var frames=new Frames();
     var dst=new byte[Frames.Size];
     using(var ai=new Ai(false)) {
-        if(Session.Pump(new MemoryStream(src),frames,ai)!=1 || !frames.CopyNew(dst,0,frames.Now))
+        if(Session.Pump(new MemoryStream(src),frames,ai,enhance)!=1 || !frames.CopyNew(dst,0,frames.Now))
             throw new Exception("frame missing");
     }
     return dst;
@@ -106,12 +106,17 @@ class SessionChecks {
     var data=new byte[Frames.Size*2+15];
     data[1]=12; data[Frames.Size+1]=19;
     using(var ai=new Ai(false)) {
-        if(Session.Pump(new MemoryStream(data),f,ai)!=2 || f.Count!=2) throw new Exception("partial");
+        if(Session.Pump(new MemoryStream(data),f,ai,false)!=2 || f.Count!=2) throw new Exception("partial");
         var dst=new byte[Frames.Size];
         if(!f.CopyNew(dst,0,f.Now)||dst[1]!=19) throw new Exception("latest");
         f.Close();
-        if(Session.Pump(new MemoryStream(data),f,ai)!=0) throw new Exception("closed");
+        if(Session.Pump(new MemoryStream(data),f,ai,false)!=0) throw new Exception("closed");
     }
+    var flat=new byte[Frames.Size];
+    for(int i=0;i<1280*720;i++) flat[i]=100;
+    for(int i=1280*720;i<flat.Length;i+=2){flat[i]=128;flat[i+1]=128;}
+    var plain=ProcessFrame(flat,false);
+    for(int i=0;i<1280*720;i++) if(plain[i]!=100) throw new Exception("neutral-only luma");
     if(Session.Message(2)==Session.Message(3)) throw new Exception("identity vs busy");
     if(Session.CaptureArgs("other")!=null) throw new Exception("target");
     var args=Session.CaptureArgs(@"@device_pnp_\\?\usb#vid_0c45&pid_6366&mi_00#mock");

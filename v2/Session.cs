@@ -22,16 +22,16 @@ internal sealed class Session {
         return "-nostdin -hide_banner -loglevel error -f dshow -rtbufsize 16M -video_size 1280x720 -framerate 30 -vcodec mjpeg -i \"video="+id+
             "\" -an -filter_threads 3 -vf \""+Filter+"\" -fps_mode passthrough -threads:v 1 -f rawvideo pipe:1";
     }
-    internal static long Pump(Stream input,Frames frames,Ai ai=null) {
+    internal static long Pump(Stream input,Frames frames,Ai ai=null,bool enhance=false) {
         var x=new byte[Frames.Size];
         long n=0;
         var neutral=new Neutral();
-        bool own=ai==null;
+        bool own=enhance && ai==null;
         if(own) ai=new Ai(true);
         try {
             while(Frames.Read(input,x)) {
                 neutral.Apply(x);
-                ai.Apply(x);
+                if(enhance) ai.Apply(x);
                 if(!frames.Publish(x,frames.Now)) break;
                 n++;
             }
@@ -84,12 +84,11 @@ internal sealed class Session {
         frames.Start();
         producer=Start(ffmpeg,args);
         var stream=producer.StandardOutput.BaseStream;
-        var ai=new Ai(true);
         new Thread(delegate(){
-            try { Pump(stream,frames,ai); }
+            try { Pump(stream,frames); }
             catch(IOException) {}
             catch(ObjectDisposedException) {}
-            finally { ai.Dispose(); if(!stop.WaitOne(0)) { failed=true; stop.Set(); } }
+            finally { if(!stop.WaitOne(0)) { failed=true; stop.Set(); } }
         }){IsBackground=true}.Start();
         long last=0,stamp=0,seen=0,arrival=0;
         while(!stop.WaitOne(50)) {
@@ -101,13 +100,13 @@ internal sealed class Session {
                 host=Start("KJHost.exe","");
                 var result=host.StandardOutput.ReadLineAsync();
                 if(!result.Wait(8000) || result.Result!="00000000") throw new Exception("Kamera virtual gagal dimulai. Periksa pemasangan V2.");
-                Console.WriteLine("Aktif | "+ai.Status);
+                Console.WriteLine("Aktif | V2 Natural");
                 last=n; stamp=frames.Now;
             }
             if(host.HasExited) throw new Exception("Kamera virtual terputus.");
             long ms=frames.Now-stamp;
             if(ms>=1500 && n!=last) {
-                Console.WriteLine("Aktif | 720p | {0} | {1:F1} fps | {2} frame terkirim",ai.Status,1000.0*(n-last)/ms,Interlocked.Read(ref frames.Sent));
+                Console.WriteLine("Aktif | 720p | V2 Natural | {0:F1} fps | {1} frame terkirim",1000.0*(n-last)/ms,Interlocked.Read(ref frames.Sent));
                 stamp=frames.Now; last=n;
             }
         }
