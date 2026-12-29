@@ -39,7 +39,7 @@
 
 ## Urutan kerja berikutnya
 
-1. Tunjukkan perbandingan kandidat AO3 (`compare-AO3-final.png`, `motion-AO3-smooth.mp4`) ke pengguna. Minta penilaian wajah, rambut, dan gerakan.
+1. Tunjukkan perbandingan kandidat AO3 (`compare-AO3-final.png`, `motion-AO3-both.mp4`, `motion-AO3-smooth.gif`, `motion-AO3-sequence.png`) ke pengguna; pengguna meminta bukti gerakan lebih dari satu frame. Minta penilaian wajah, rambut, dan gerakan.
 2. Bila disetujui, buat installer dari build `natural-motion`, pasang elevated `/install /nolaunch`, verifikasi hash, lalu uji Chrome 30 detik dengan panel terpasang. Jangan memakai `pace.py` dari bin lama.
 3. Bila belum disetujui, tuning Peredaman noise berbasis gerakan secara offline; jangan pasang kandidat.
 4. Setelah lolos Chrome, minta pengguna menguji di Zoom/Windows Camera/Meet. Jangan merge atau rilis V2 tanpa permintaan eksplisit.
