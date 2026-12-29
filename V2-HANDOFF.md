@@ -1,6 +1,12 @@
-# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 13.30 WITA
+# Serah terima Kamera Jernih HD V2 · 29 Desember 2026, 15.20 WITA
 
-## Lanjutan 13.30 WITA · kandidat Peredaman noise berbasis gerakan
+## Status terpasang 15.15 WITA · AO3
+
+- Pengguna menilai AO3 74/100 ("udah bagus"). AO3 dipasang elevated `/install /nolaunch` pukul 15.13 WITA (exit 0): installer `KameraJernihHD-Setup.exe` 803.840 byte, salinan di `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`, backup installer sebelumnya `backup-1249.exe`. Hash terpasang cocok dengan build `natural-motion`: `KJSession.exe` 6610b1e7b8c7, `KameraJernihHD.exe` d821fe288b7f, `KJHost.exe` 997c0344908c, `KJSource.dll` 0cc3b791ee51. `KJRegister install` exit 0, shortcut Start Menu, entri Uninstall.
+- Chrome 30 detik dengan KJSession terpasang (`C:\Program Files\KameraJernihHD\KJSession.exe`): `Aktif | V2 Natural`; track 479/479 hash unik; preview 473/473 unik; sekitar 16 fps; Stop mencetak `Berhenti`. Tray V1 kembali aktif (PID 63020) dan profil `MATCH balanced: yes`. Screenshot: `D:\Codex\Outputs\camera-laptop-hd\v2\ao3-verify-1513\chrome-track.png`.
+- Belum diuji di Zoom/Windows Camera/Meet. V2 belum di-merge ke `main` dan belum dirilis.
+
+## Riwayat kandidat 13.30 WITA · Peredaman noise berbasis gerakan
 
 - Instalasi dan kamera tidak disentuh. Versi terpasang tetap commit **9c4e6de** (`natural-mint`), sudah terverifikasi Chrome 30 detik 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel V2 gelap aksen mint, empat tombol lama, profil HD tetap.
 - Kandidat 13.05 dengan **Kontras bayangan** ditolak setelah evaluasi offline: wajah menjadi bercak gelap/merah dan rambut terlalu kontras. Penyebabnya bukan filter spasial, melainkan tahap Kontras bayangan. Kode Kontras bayangan sudah dihapus dari working tree.
@@ -9,15 +15,15 @@
 - Uji offline pada rekaman lokal (`raw-balanced.mkv`, `raw-smooth.mkv`, 90 frame): `Playback.exe` memproses 39,5 fps (p95 25,8 ms) dan 37,3 fps (p95 26,4 ms), tidak ada frame >66 ms. Ini belum mengukur fps Chrome.
 - Metrik noise/detail: wall std 1,60→0,58 (balanced) dan 2,23→0,77 (smooth); cheek 3,14→1,19 dan 10,54→9,69; hair 3,99→1,48 dan 12,72→11,95. Angka hair turun karena grain berkurang; pemeriksaan visual menunjukkan rambut tetap terbaca dan tidak berbayang.
 - Bukti privat di `D:\Codex\Outputs\camera-laptop-hd\v2\motion-review\`: `compare-AO3-final.png`, `motion-AO3-smooth.mp4`, `compare-AN3-final.png`, `motion-AN3-smooth.mp4`, `compare-AI1-final.png`, `motion-AI1-smooth.mp4`, `compare-motion-colorfix.png`, `motion-colorfix-smooth.mp4`, `compare-motion-candidate.png`, `motion-candidate-smooth.mp4`, `E-face70.png`, `motion-E.png`, `compare-E-smooth.png`, `motion-baseline.png`. Jangan masukkan gambar ke Git atau kirim ke pihak lain.
-- Kandidat **belum dipasang** dan belum diuji Chrome. Wajib tunjukkan perbandingan ke pengguna lebih dulu; kamera dan instalasi tetap tidak disentuh sampai disetujui.
+- Kandidat AO3 sudah dipasang dan lolos Chrome 30 detik; lihat bagian Status terpasang di atas.
 
 ## Status terverifikasi
 
-- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**, HEAD kandidat **63c1a2e** (`Balance V2 Natural sharpening with removegrain m0=3 and unsharp 0.8`). V1 publik tetap `v1.0.0`; V2 belum digabung ke `main` atau dirilis.
-- Build dan installer aktif di `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-mint\bin`. Installer juga tersedia di `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`. Folder `bin` di induk `v2-x64` masih build lama. Jangan jalankan `pace.py` untuk memeriksa instalasi baru karena membuka bin lama dan membuat sesi sendiri.
-- Instalasi V2 terverifikasi. Awalan SHA-256 installer `ebae9e27e3e7`, KJSession `1cabe18658fc`, KameraJernihHD `ac8968f5af45`. Instalasi V1 tidak diubah. Tray V1 sebelumnya elevated menghalangi Mulai; tray sudah dijalankan ulang dengan hak biasa.
-- Mulai dan Stop panel terpasang lolos tanpa elevasi. Chrome offline 30 detik, 481/481 hash unik di track, 478/478 di preview, sekitar 16 fps. Panel Berhenti, profil `MATCH balanced: yes`, dan tray V1 aktif. Periksa kembali saat meneruskan.
-- Bukti privat hanya di `D:\Codex\Outputs\camera-laptop-hd\v2\natural-verify-1246\mint`. `comparison.png` adalah crop frame sama sebelum dan sesudah. `chrome-track.png` dan `panel.jpg` diambil langsung. Backup installer lama di folder induk dengan nama `backup-1232.exe`.
+- Repo `D:\ChatGPT\camera-laptop-hd`, branch **develop/v2-camera**. V1 publik tetap `v1.0.0`; V2 belum digabung ke `main` atau dirilis.
+- Build dan installer kandidat ada di `D:\Codex\Build\camera-laptop-hd\v2-x64\natural-motion\bin`. Installer juga tersedia di `D:\Codex\Outputs\camera-laptop-hd\v2\KameraJernihHD-Setup.exe`. Folder `bin` di induk `v2-x64` masih build lama. Jangan jalankan `pace.py` untuk memeriksa instalasi baru karena membuka bin lama dan membuat sesi sendiri; gunakan `KJSession.exe` terpasang atau panel.
+- Instalasi V2 AO3 terverifikasi; lihat Status terpasang. Instalasi V1 tidak diubah.
+- Chrome offline 30 detik dengan AO3: 479/479 hash unik di track, 473/473 di preview, sekitar 16 fps. Stop mengembalikan profil `MATCH balanced: yes` dan tray V1 aktif.
+- Bukti privat instalasi AO3 ada di `D:\Codex\Outputs\camera-laptop-hd\v2\ao3-verify-1513\chrome-track.png`. Bukti privat lama tetap di `natural-verify-1246\mint`.
 
 ## Keputusan dan batasan yang masih berlaku
 
@@ -30,19 +36,18 @@
 
 ## Belum terbukti / risiko
 
-- Kandidat Peredaman noise berbasis gerakan belum dipasang dan belum diuji di Chrome atau aplikasi video. Uji offline menunjukkan noise turun dan gerakan tidak berbayang, tetapi belum ada verifikasi klien nyata.
-- Zoom, Windows Camera, dan Meet belum diuji dengan kandidat ini.
-- Peredaman noise berbasis gerakan dapat membuat tekstur halus (rambut, mata) sedikit lebih lembut pada gerakan cepat; perlu penilaian pengguna.
-- Efek cat air/ghosting di video aplikasi nyata belum dikonfirmasi hilang oleh pengguna.
+- AO3 sudah lolos Chrome, tetapi belum diuji di Zoom, Windows Camera, atau Meet.
+- Zoom, Windows Camera, dan Meet belum diuji dengan AO3.
+- Pengguna menilai AO3 74/100; masih ada sedikit noise/grain di adegan redup dan detail rambut belum setara Max Clean 1.6 fps.
+- Efek cat air/ghosting di video aplikasi nyata belum dikonfirmasi hilang oleh pengguna setelah AO3.
 - Paket zip lokal `Kamera-Jernih-HD-V2-AI.zip` masih berisi build AI lama; jangan dibagikan sebagai build V2 Natural tanpa dibangun ulang.
 - `comparison.png` berisi wajah pengguna dan sudah publik karena repo memang publik atas persetujuan pengguna. Jangan menambah foto/video pribadi lain.
 
 ## Urutan kerja berikutnya
 
-1. Tunjukkan perbandingan kandidat AO3 (`compare-AO3-final.png`, `motion-AO3-both.mp4`, `motion-AO3-smooth.gif`, `motion-AO3-sequence.png`) ke pengguna; pengguna meminta bukti gerakan lebih dari satu frame. Minta penilaian wajah, rambut, dan gerakan.
-2. Bila disetujui, buat installer dari build `natural-motion`, pasang elevated `/install /nolaunch`, verifikasi hash, lalu uji Chrome 30 detik dengan panel terpasang. Jangan memakai `pace.py` dari bin lama.
-3. Bila belum disetujui, tuning Peredaman noise berbasis gerakan secara offline; jangan pasang kandidat.
-4. Setelah lolos Chrome, minta pengguna menguji di Zoom/Windows Camera/Meet. Jangan merge atau rilis V2 tanpa permintaan eksplisit.
+1. Minta pengguna menguji AO3 di Zoom/Windows Camera/Meet dan konfirmasi efek cat air/ghosting hilang di video nyata. Jangan bergabung ke rapat atau mengirim gambar.
+2. Bila pengguna minta tuning lanjutan, lakukan offline dulu dan tunjukkan perbandingan gerakan (bukan hanya satu frame).
+3. Bila kualitas disetujui, baru pertimbangkan merge/rilis V2 atas permintaan eksplisit. Jangan merge ke `main` atau membuat rilis V2 otomatis.
 
 ## Perintah lokal PowerShell dari akar repo
 
